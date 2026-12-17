@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>世界往哪走 · Which Way Is AI Going</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#141a22; --muted:#5b6675; --line:#dde3ea;
+    --cyber:#d63a5c; --cyber-soft:#fbe7ec; --abund:#0d9488; --abund-soft:#e0f2f0;
+    --amber:#d97706; --track:#e6ebf1; --shadow:0 10px 30px rgba(20,26,34,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1117; --panel:#161c26; --ink:#e8edf4; --muted:#9aa7b8; --line:#26303f;
+      --cyber:#fb7185; --cyber-soft:#33161f; --abund:#2dd4bf; --abund-soft:#0c2b28;
+      --amber:#fbbf24; --track:#232d3c; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px 72px}
+  a{color:var(--abund);text-decoration:none}
+  a:hover{text-decoration:underline}
+  button{min-height:40px;cursor:pointer;font:inherit}
+  .serif{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+  /* top bar */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 6px;flex-wrap:wrap}
+  .brand{font-weight:700;letter-spacing:.02em;font-size:15px}
+  .brand span{color:var(--muted);font-weight:500}
+  .langtoggle{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+  .langtoggle button{border:0;background:transparent;color:var(--muted);padding:8px 18px;font-size:14px;min-height:40px}
+  .langtoggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+
+  /* hero */
+  .hero{text-align:center;padding:34px 0 8px}
+  .hero h1{font-size:clamp(38px,7vw,64px);line-height:1.15;margin:0 0 14px;font-weight:800}
+  .hero .sub{max-width:680px;margin:0 auto;color:var(--muted);font-size:clamp(15px,2.4vw,18px)}
+  .asof{margin-top:16px;font-size:13px;color:var(--muted)}
+  .asof b{color:var(--ink)}
+
+  .gauge-card{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    padding:28px 22px 22px;margin:28px auto 0;max-width:760px}
+  .gauge-labels{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:clamp(15px,3vw,20px)}
+  .gauge-labels .l{color:var(--cyber);text-align:left}
+  .gauge-labels .r{color:var(--abund);text-align:right}
+  .gauge-labels small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .gauge-svg{width:100%;height:auto;display:block;margin-top:6px}
+  #needle{transform-origin:300px 262px;transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+  .score-row{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:2px}
+  .score-num{font-size:clamp(44px,8vw,64px);font-weight:800;line-height:1}
+  .score-cap{color:var(--muted);font-size:13px}
+  .verdict{max-width:600px;margin:12px auto 0;font-size:16.5px}
+  .verdict b{color:var(--abund)}
+  .scale-note{color:var(--muted);font-size:12.5px;margin-top:10px}
+
+  /* tug of war */
+  .tug{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
+  .tug .side{border-radius:20px;padding:20px 22px;border:1px solid var(--line)}
+  .tug .cyber{background:var(--cyber-soft)}
+  .tug .abund{background:var(--abund-soft)}
+  .tug h3{margin:0 0 8px;font-size:18px}
+  .tug .cyber h3{color:var(--cyber)} .tug .abund h3{color:var(--abund)}
+  .tug ul{margin:0;padding-left:18px;color:var(--ink);font-size:14.5px}
+  .tug li{margin:6px 0}
+  @media (max-width:640px){.tug{grid-template-columns:1fr}}
+
+  section{margin-top:56px}
+  h2.sec{font-size:clamp(24px,4vw,32px);margin:0 0 8px;line-height:1.3}
+  .sec-sub{color:var(--muted);max-width:720px;margin:0 0 22px}
+
+  /* indicator cards */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .card .kicker{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+  .card h3{margin:6px 0 4px;font-size:19px;line-height:1.4}
+  .card .big{font-size:40px;font-weight:800;line-height:1.15;margin:8px 0 2px}
+  .card .big small{font-size:16px;font-weight:600;color:var(--muted)}
+  .card p{color:var(--muted);font-size:14.5px;margin:8px 0 0;flex:1}
+  .card .src{font-size:12.5px;margin-top:14px;color:var(--muted)}
+  .meter{margin-top:16px}
+  .meter .track{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--cyber),var(--amber) 50%,var(--abund))}
+  .meter .dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--ink);transform:translate(-50%,-50%)}
+  .meter .ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+  .chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:10px}
+  .chip.cyber{background:var(--cyber-soft);color:var(--cyber)}
+  .chip.abund{background:var(--abund-soft);color:var(--abund)}
+  .chip.mid{background:var(--track);color:var(--muted)}
+
+  /* bar charts */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 4px;font-size:18px}
+  .panel .note{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+  .bars{display:flex;flex-direction:column;gap:12px}
+  .bar-row{display:grid;grid-template-columns:170px 1fr 84px;align-items:center;gap:12px;font-size:14px}
+  .bar-row .name{color:var(--muted);text-align:right;line-height:1.35}
+  .bar-row .val{font-weight:700}
+  .bar-track{background:var(--track);border-radius:8px;height:22px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:8px;background:var(--amber)}
+  .bar-fill.teal{background:var(--abund)} .bar-fill.rose{background:var(--cyber)}
+  @media (max-width:560px){
+    .bar-row{grid-template-columns:1fr 72px;grid-template-rows:auto auto}
+    .bar-row .name{text-align:left;grid-column:1}
+    .bar-row .val{grid-column:2;text-align:right}
+    .bar-row .bar-track{grid-column:1/-1}
+  }
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:820px){.two-col{grid-template-columns:1fr}}
+
+  /* timeline */
+  .timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:26px;display:flex;flex-direction:column;gap:22px}
+  .tl-item{position:relative}
+  .tl-item::before{content:"";position:absolute;left:-34px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--panel);border:3px solid var(--amber)}
+  .tl-item.abund::before{border-color:var(--abund)} .tl-item.cyber::before{border-color:var(--cyber)}
+  .tl-date{font-size:13px;color:var(--muted);font-weight:700}
+  .tl-item h4{margin:2px 0 4px;font-size:16.5px}
+  .tl-item p{margin:0;color:var(--muted);font-size:14.5px;max-width:720px}
+
+  /* simulator */
+  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 34px}
+  @media (max-width:760px){.sim-grid{grid-template-columns:1fr}}
+  .sim-item label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-bottom:4px}
+  .sim-item label output{font-weight:800}
+  .sim-item .hint{color:var(--muted);font-size:13px;margin:0 0 8px}
+  input[type="range"]{width:100%;height:40px;accent-color:var(--abund);margin:0}
+  .sim-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+  .sim-score{font-size:34px;font-weight:800;line-height:1}
+  .sim-verdict{flex:1;min-width:220px;color:var(--muted);font-size:15px}
+  .btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 20px;font-weight:600}
+  .btn:hover{border-color:var(--muted)}
+
+  .essay p{font-size:16.5px;max-width:760px;margin:0 0 16px}
+  .essay .pull{font-size:clamp(20px,3.4vw,26px);line-height:1.5;font-weight:700;max-width:760px;margin:26px 0}
+  .method{color:var(--muted);font-size:14.5px;max-width:820px}
+  .method li{margin:6px 0}
+  .sources{font-size:14px;color:var(--muted);padding-left:20px;max-width:820px}
+  .sources li{margin:8px 0}
+  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><span data-i18n="brand">世界往哪走</span> <span>· Which Way Is AI Going</span></div>
+    <div class="langtoggle" role="group" aria-label="Language / 语言">
+      <button id="btn-zh" aria-pressed="true">中文</button>
+      <button id="btn-en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <header class="hero">
+    <h1 class="serif" data-i18n="h1">世界往哪走？</h1>
+    <p class="sub" data-i18n="heroSub">AI 越强，智力越像一种可以买的资源。顶级模型先给有钱人，还是便宜模型把底线一路抬高？这个页面用五个真实指标，给这场拉锯一个指针。</p>
+    <p class="asof"><span data-i18n="asofLabel">数据快照</span> · <b>2026-12-17</b> · <span data-i18n="asofNote">每个指标都附来源与日期，指针随指标更新而动</span></p>
+  </header>
+
+  <div class="gauge-card" id="gaugeCard">
+    <div class="gauge-labels">
+      <div class="l"><span data-i18n="cyberName">赛博朋克</span><small data-i18n="cyberDesc">智力分三六九等，算力攥在少数人手里</small></div>
+      <div class="r"><span data-i18n="abundName">丰裕 · 算力平权</span><small data-i18n="abundDesc">最好的模型人人用得起，时间归自己</small></div>
+    </div>
+    <svg class="gauge-svg" viewBox="0 0 600 300" role="img" aria-label="Direction gauge">
+      <defs>
+        <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#d63a5c"/><stop offset="0.5" stop-color="#d97706"/><stop offset="1" stop-color="#0d9488"/>
+        </linearGradient>
+      </defs>
+      <path d="M 60 262 A 240 240 0 0 1 540 262" fill="none" stroke="url(#arcGrad)" stroke-width="34" stroke-linecap="round" opacity="0.9"/>
+      <g stroke="var(--panel)" stroke-width="3">
+        <line x1="300" y1="22" x2="300" y2="52"/>
+        <line x1="130" y1="92" x2="152" y2="114"/>
+        <line x1="470" y1="92" x2="448" y2="114"/>
+      </g>
+      <g id="needle">
+        <polygon points="300,58 290,262 310,262" fill="var(--ink)"/>
+      </g>
+      <circle cx="300" cy="262" r="17" fill="var(--ink)"/>
+      <circle cx="300" cy="262" r="7" fill="var(--panel)"/>
+    </svg>
+    <div class="score-row">
+      <span class="score-num mono" id="scoreNum">0</span>
+      <span class="score-cap" data-i18n="scoreCap">方向分（−100 赛博朋克 … +100 丰裕）</span>
+    </div>
+    <p class="verdict" id="verdict"></p>
+    <p class="scale-note" data-i18n="scaleNote">指针由下方五个指标加权算出，权重与评分方法公开在页尾——这是一个编辑判断，不是物理量。</p>
+  </div>
+
+  <div class="tug">
+    <div class="side cyber">
+      <h3 data-i18n="tugCyberT">往赛博朋克拉的力</h3>
+      <ul>
+        <li data-i18n="tugCyber1">顶级模型只给付费档：免费与 Go 档用不到 GPT-6.3 Astra，Pro 顶档 $500/月，是 Plus 的 25 倍。</li>
+        <li data-i18n="tugCyber2">算力高度集中：英伟达占 AI 加速器支出约八到九成，五大云厂商 2026 年资本开支约 $6,020 亿。</li>
+        <li data-i18n="tugCyber3">开源权重再大也要集群才跑得动：Kimi K3.1 Pro 权重 1.56TB，普通人只能租算力用。</li>
+      </ul>
+    </div>
+    <div class="side abund">
+      <h3 data-i18n="tugAbundT">往丰裕拉的力</h3>
+      <ul>
+        <li data-i18n="tugAbund1">开源只落后三个多月：最强的开源权重离闭源前沿约 107 天（12 月 3 日实测 93 天，此后每天加一），发布当天只有 64 天。</li>
+        <li data-i18n="tugAbund2">智力在贬值：GPT-4 级别的输出价格从 $60 跌到约 $0.40/百万 token，约 150 倍。</li>
+        <li data-i18n="tugAbund3">底线免费：DeepSeek V4.1 Flash 权重 MIT 开源，App 免费，API 闲时输入 $0.15/百万。</li>
+      </ul>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="sec serif" data-i18n="indTitle">五个指标</h2>
+    <p class="sec-sub" data-i18n="indSub">每个指标回答一个问题，并给出 −100 到 +100 的方向分。分数是编辑评分，原始数字和来源都在卡片上，你可以自己复算、自己不同意。</p>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2 class="sec serif" data-i18n="chartTitle">两张图看懂拉锯</h2>
+    <p class="sec-sub" data-i18n="chartSub">左边：开源模型发布时落后闭源前沿多少天——长期卡在 2 到 6 个月，没有被甩开，也没有追平。右边：今天买一百万输出 token 的价格——前沿很贵，但地板已经塌到几毛钱。</p>
+    <div class="two-col">
+      <div class="panel">
+        <h3 data-i18n="lagChartT">开源滞后（发布当天，单位：天）</h3>
+        <p class="note" data-i18n="lagChartN">Artificial Analysis Progress Index v1 同一标尺；Sebastian Raschka 2026-12-03 分析。</p>
+        <div class="bars" id="lagBars"></div>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="priceChartT">输出价格（美元 / 百万 token）</h3>
+        <p class="note" data-i18n="priceChartN">对数刻度感受：条越长越贵。GPT-4 为 2023 年 3 月发布价，其余为 2026 年 12 月刊例价。</p>
+        <div class="bars" id="priceBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="sec serif" data-i18n="tlTitle">最近，指针为什么动</h2>
+    <p class="sec-sub" data-i18n="tlSub">只记能改变指标的事件，不记发布会口号。</p>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section>
+    <h2 class="sec serif" data-i18n="simTitle">自己拨一下指针</h2>
+    <p class="sec-sub" data-i18n="simIntro">拖动滑杆，看看世界要变成什么样，指针才会明显倒向一边。页面顶部的指针会跟着动。</p>
+    <div class="panel">
+      <div class="sim-grid">
+        <div class="sim-item">
+          <label for="inLag"><span data-i18n="simLag">开源滞后</span><output class="mono" id="outLag"></output></label>
+          <p class="hint" data-i18n="simLagH">最强开源权重落后闭源前沿的天数。今天约 107 天。</p>
+          <input type="range" id="inLag" min="0" max="240" step="1" value="107">
+        </div>
+        <div class="sim-item">
+          <label for="inPrice"><span data-i18n="simPrice">智力贬值速度</span><output class="mono" id="outPrice"></output></label>
+          <p class="hint" data-i18n="simPriceH">同等能力的价格每年便宜多少倍。近年约 10 倍/年。</p>
+          <input type="range" id="inPrice" min="1" max="50" step="1" value="10">
+        </div>
+        <div class="sim-item">
+          <label for="inConc"><span data-i18n="simConc">算力集中度</span><output class="mono" id="outConc"></output></label>
+          <p class="hint" data-i18n="simConcH">最大一家占 AI 加速器支出的份额。今天约八到九成。</p>
+          <input type="range" id="inConc" min="30" max="95" step="1" value="85">
+        </div>
+        <div class="sim-item">
+          <label for="inSub"><span data-i18n="simSub">顶级订阅月费</span><output class="mono" id="outSub"></output></label>
+          <p class="hint" data-i18n="simSubH">用上最强模型要付的最高档月费。今天 Pro 顶档 $500。</p>
+          <input type="range" id="inSub" min="20" max="1000" step="10" value="500">
+        </div>
+      </div>
+      <div class="sim-foot">
+        <span class="sim-score mono" id="simScore">0</span>
+        <span class="sim-verdict" id="simVerdict"></span>
+        <button class="btn" id="btnReset" data-i18n="simReset">回到今日读数</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="essay">
+    <h2 class="sec serif" data-i18n="essayTitle">怎么读这个指针</h2>
+    <p data-i18n="essay1">两个方向其实同时在发生，只是发生在不同的层。表面上很赛博朋克：智力明码标价分了档，$20 的 Plus、$100、$200、$500 的 Pro，免费用户连最新模型都摸不到；造智力的芯片和数据中心，又攥在极少数公司手里。</p>
+    <p data-i18n="essay2">但底子在往丰裕走。开源模型只比顶级晚三个多月，昨天的旗舰能力今天几毛钱就能买到，免费的底线每年都在抬高。印刷术、互联网、智能手机都走过这条路：先贵，后便宜，最后变成人人都有。</p>
+    <p class="pull serif" data-i18n="essayPull">真正的分水岭只有一个：开源追赶的速度。滞后缩到几周，顶级智力就卖不出天价；滞后拉到一年以上，智力就会变成稀缺资源。</p>
+    <p data-i18n="essay3">还有一层数据管不着：AI 省下来的时间归谁。技术只决定蛋糕能做多大，怎么分由制度和人心决定。指针能告诉你智力在变便宜还是变稀缺，告诉不了你自由会不会跟着来——那部分，要靠人自己争取。</p>
+  </section>
+
+  <section>
+    <h2 class="sec serif" data-i18n="methodTitle">方法与来源</h2>
+    <ul class="method">
+      <li data-i18n="method1">方向分 = 五个指标的加权平均：开源滞后 30%、智力价格 25%、算力集中度 20%、订阅梯队 15%、免费底线 10%。</li>
+      <li data-i18n="method2">每个指标的分数由公开数字按固定规则换算（例如滞后 0 天 ≈ +90，190 天 ≈ −100），规则写在模拟器里，拖动滑杆即可复算。</li>
+      <li data-i18n="method3">这是 2026-12-17 的数据快照，不是实时行情；有大模型发布或价格大改时更新。厂商自报的跑分不进指标，只用独立测评与刊例价。</li>
+    </ul>
+    <ol class="sources">
+      <li><a href="https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html?utm_source=newsletter&amp;utm_medium=web&amp;utm_campaign=Ubuntu%20Security%20Digest" target="_blank" rel="noopener">Sebastian Raschka — How Far Behind Are Open-Weight Models?（2026-12-03）</a></li>
+      <li><a href="https://capitalandcompute.net/blog/cost-per-token-over-time/" target="_blank" rel="noopener">Capital &amp; Compute — Cost Per Token Over Time: The AI Price Collapse</a></li>
+      <li><a href="https://ai-magazine.com/gpt-6-3-astra-release-pricing-benchmarks/" target="_blank" rel="noopener">AI Magazine — GPT-6.3 Astra: Price, Benchmarks（2026-12-12 核对）</a></li>
+      <li><a href="https://thethreshold.media/blog/gpt-6-3-astra-price-usage-limits-whats-new-2026" target="_blank" rel="noopener">The Threshold — GPT-6.3 Astra: price, usage limits and what's new</a></li>
+      <li><a href="https://modelbrief.app/zh/deepseek-v4-1-flash/" target="_blank" rel="noopener">ModelBrief — DeepSeek V4.1 Flash 专题（1214 快照，2026-12-14）</a></li>
+      <li><a href="https://modelbrief.app/kimi-k3-1-pro/" target="_blank" rel="noopener">ModelBrief — Kimi K3.1 Pro: AA 47, Benchmarks, Price</a></li>
+      <li><a href="https://www.theteardown.co/nvidia" target="_blank" rel="noopener">The Teardown — NVIDIA（份额与资本开支为第三方估计，2026-06-02）</a></li>
+    </ol>
+  </section>
+
+  <footer>
+    <span data-i18n="footL">世界往哪走 · 一个观察 AI 时代方向的仪表盘</span>
+    <span class="mono">2026-12-17</span>
+  </footer>
+</div>
+
+<script>
+var I18N = {
+  zh: {
+    brand:"世界往哪走",
+    h1:"世界往哪走？",
+    heroSub:"AI 越强，智力越像一种可以买的资源。顶级模型先给有钱人，还是便宜模型把底线一路抬高？这个页面用五个真实指标，给这场拉锯一个指针。",
+    asofLabel:"数据快照", asofNote:"每个指标都附来源与日期，指针随指标更新而动",
+    cyberName:"赛博朋克", cyberDesc:"智力分三六九等，算力攥在少数人手里",
+    abundName:"丰裕 · 算力平权", abundDesc:"最好的模型人人用得起，时间归自己",
+    scoreCap:"方向分（−100 赛博朋克 … +100 丰裕）",
+    scaleNote:"指针由下方五个指标加权算出，权重与评分方法公开在页尾——这是一个编辑判断，不是物理量。",
+    tugCyberT:"往赛博朋克拉的力",
+    tugCyber1:"顶级模型只给付费档：免费与 Go 档用不到 GPT-6.3 Astra，Pro 顶档 $500/月，是 Plus 的 25 倍。",
+    tugCyber2:"算力高度集中：英伟达占 AI 加速器支出约八到九成，五大云厂商 2026 年资本开支约 $6,020 亿。",
+    tugCyber3:"开源权重再大也要集群才跑得动：Kimi K3.1 Pro 权重 1.56TB，普通人只能租算力用。",
+    tugAbundT:"往丰裕拉的力",
+    tugAbund1:"开源只落后三个多月：最强的开源权重离闭源前沿约 107 天（12 月 3 日实测 93 天，此后每天加一），发布当天只有 64 天。",
+    tugAbund2:"智力在贬值：GPT-4 级别的输出价格从 $60 跌到约 $0.40/百万 token，约 150 倍。",
+    tugAbund3:"底线免费：DeepSeek V4.1 Flash 权重 MIT 开源，App 免费，API 闲时输入 $0.15/百万。",
+    indTitle:"五个指标",
+    indSub:"每个指标回答一个问题，并给出 −100 到 +100 的方向分。分数是编辑评分，原始数字和来源都在卡片上，你可以自己复算、自己不同意。",
+    chartTitle:"两张图看懂拉锯",
+    chartSub:"左边：开源模型发布时落后闭源前沿多少天——长期卡在 2 到 6 个月，没有被甩开，也没有追平。右边：今天买一百万输出 token 的价格——前沿很贵，但地板已经塌到几毛钱。",
+    lagChartT:"开源滞后（发布当天，单位：天）",
+    lagChartN:"Artificial Analysis Progress Index v1 同一标尺；Sebastian Raschka 2026-12-03 分析。",
+    priceChartT:"输出价格（美元 / 百万 token）",
+    priceChartN:"条长按对数缩放：前沿很贵，地板已经塌到几毛钱。GPT-4 为 2023 年 3 月发布价，其余为 2026 年 12 月刊例价。",
+    tlTitle:"最近，指针为什么动",
+    tlSub:"只记能改变指标的事件，不记发布会口号。",
+    simTitle:"自己拨一下指针",
+    simIntro:"拖动滑杆，看看世界要变成什么样，指针才会明显倒向一边。页面顶部的指针会跟着动。",
+    simLag:"开源滞后", simLagH:"最强开源权重落后闭源前沿的天数。今天约 107 天。",
+    simPrice:"智力贬值速度", simPriceH:"同等能力的价格每年便宜多少倍。近年约 10 倍/年。",
+    simConc:"算力集中度", simConcH:"最大一家占 AI 加速器支出的份额。今天约八到九成。",
+    simSub:"顶级订阅月费", simSubH:"用上最强模型要付的最高档月费。今天 Pro 顶档 $500。",
+    simReset:"回到今日读数",
+    essayTitle:"怎么读这个指针",
+    essay1:"两个方向其实同时在发生，只是发生在不同的层。表面上很赛博朋克：智力明码标价分了档，$20 的 Plus、$100、$200、$500 的 Pro，免费用户连最新模型都摸不到；造智力的芯片和数据中心，又攥在极少数公司手里。",
+    essay2:"但底子在往丰裕走。开源模型只比顶级晚三个多月，昨天的旗舰能力今天几毛钱就能买到，免费的底线每年都在抬高。印刷术、互联网、智能手机都走过这条路：先贵，后便宜，最后变成人人都有。",
+    essayPull:"真正的分水岭只有一个：开源追赶的速度。滞后缩到几周，顶级智力就卖不出天价；滞后拉到一年以上，智力就会变成稀缺资源。",
+    essay3:"还有一层数据管不着：AI 省下来的时间归谁。技术只决定蛋糕能做多大，怎么分由制度和人心决定。指针能告诉你智力在变便宜还是变稀缺，告诉不了你自由会不会跟着来——那部分，要靠人自己争取。",
+    methodTitle:"方法与来源",
+    method1:"方向分 = 五个指标的加权平均：开源滞后 30%、智力价格 25%、算力集中度 20%、订阅梯队 15%、免费底线 10%。",
+    method2:"每个指标的分数由公开数字按固定规则换算（例如滞后 0 天 ≈ +90，190 天 ≈ −100），规则写在模拟器里，拖动滑杆即可复算。",
+    method3:"这是 2026-12-17 的数据快照，不是实时行情；有大模型发布或价格大改时更新。厂商自报的跑分不进指标，只用独立测评与刊例价。",
+    footL:"世界往哪走 · 一个观察 AI 时代方向的仪表盘",
+    dayUnit:" 天", perYear:" 倍/年",
+    verdicts:[
+      "指针明显倒向赛博朋克：智力成了稀缺资源，谁有钱谁先用，差距在拉开。",
+      "偏向赛博朋克：顶级智力的门槛在抬高，便宜模型的追赶开始吃力。",
+      "正处在拉锯的正中：表面分三六九等，底子在往人人用得起走，两股力暂时抵消。开源追赶的速度，是接下来最值得盯的数字——它每天都在变。",
+      "偏向丰裕：便宜智力在快速抬高底线，顶级模型卖不出天价了。",
+      "明显倒向丰裕：最好的智力接近人人可用，算力平权正在发生。"
+    ],
+    verdictsSim:[
+      "这个世界很赛博朋克：智力是稀缺资源，差距只会拉大。",
+      "这个世界偏赛博朋克：门槛在抬高，追赶在吃力。",
+      "这个世界还在拉锯：表面分档，底子往丰裕走。",
+      "这个世界偏丰裕：底线抬得比门槛快。",
+      "这个世界很丰裕：顶级智力人人用得起。"
+    ]
+  },
+  en: {
+    brand:"世界往哪走",
+    h1:"Which way is the world going?",
+    heroSub:"The stronger AI gets, the more intelligence looks like something you buy. Does the best model go to those who can pay, or do cheap models keep raising the floor for everyone? Five real indicators, one needle.",
+    asofLabel:"Data snapshot", asofNote:"every indicator carries its source and date; the needle moves when they do",
+    cyberName:"Cyberpunk", cyberDesc:"Intelligence in tiers, compute held by a few",
+    abundName:"Abundance · Compute for all", abundDesc:"The best models within everyone's reach, time your own",
+    scoreCap:"Direction score (−100 cyberpunk … +100 abundance)",
+    scaleNote:"The needle is a weighted average of the five indicators below, weights and scoring published at the foot of the page — an editorial judgment, not a physical quantity.",
+    tugCyberT:"Forces pulling toward cyberpunk",
+    tugCyber1:"The frontier is paywalled: Free and Go plans can't use GPT-6.3 Astra; top Pro is $500/month, 25× Plus.",
+    tugCyber2:"Compute is concentrated: Nvidia takes roughly 80–90% of AI accelerator spend; the top five hyperscalers' 2026 capex is about $602B.",
+    tugCyber3:"Open weights still need a cluster: Kimi K3.1 Pro's weights are 1.56TB — ordinary people can only rent the compute.",
+    tugAbundT:"Forces pulling toward abundance",
+    tugAbund1:"Open models trail by only ~3.5 months: the best open weights sit about 107 days behind the closed frontier (93 measured on Dec 3, plus one per day since), 64 days on release day.",
+    tugAbund2:"Intelligence is deflating: GPT-4-class output fell from $60 to about $0.40 per million tokens, roughly 150×.",
+    tugAbund3:"The floor is free: DeepSeek V4.1 Flash is MIT-licensed, its app is free, off-peak API input is $0.15 per million.",
+    indTitle:"Five indicators",
+    indSub:"Each indicator answers one question and scores −100 to +100. The scores are editorial; the raw numbers and sources are on every card, so you can recompute — and disagree.",
+    chartTitle:"The tug-of-war in two charts",
+    chartSub:"Left: how many days behind the closed frontier open models were on release day — stuck between 2 and 6 months for years, neither dropped nor caught up. Right: what a million output tokens cost today — the frontier is pricey, the floor has collapsed to cents.",
+    lagChartT:"Open-weight lag at release (days)",
+    lagChartN:"One common scale, Artificial Analysis Progress Index v1; Sebastian Raschka, 2026-12-03.",
+    priceChartT:"Output price (USD per million tokens)",
+    priceChartN:"Bar lengths are log-scaled. GPT-4 at its March 2023 launch price; the rest are December 2026 list prices.",
+    tlTitle:"Why the needle moved lately",
+    tlSub:"Only events that change an indicator — no launch-day slogans.",
+    simTitle:"Move the needle yourself",
+    simIntro:"Drag the sliders and see what the world would have to look like for the needle to tip decisively. The gauge at the top follows.",
+    simLag:"Open-weight lag", simLagH:"Days the best open weights trail the closed frontier. About 107 today.",
+    simPrice:"Intelligence deflation", simPriceH:"How many times cheaper equal capability gets each year. About 10× lately.",
+    simConc:"Compute concentration", simConcH:"The largest player's share of AI accelerator spend. About 80–90% today.",
+    simSub:"Top subscription price", simSubH:"The highest monthly tier for the strongest model. Pro tops out at $500 today.",
+    simReset:"Back to today's reading",
+    essayTitle:"How to read this needle",
+    essay1:"Both directions are happening at once, on different layers. The surface looks cyberpunk: intelligence is priced in tiers — $20 Plus, $100, $200, $500 Pro — free users can't touch the newest model, and the chips and data centers that make intelligence sit in very few hands.",
+    essay2:"But the foundation is moving toward abundance. Open models arrive only about three and a half months behind the frontier, yesterday's flagship capability costs cents today, and the free floor rises every year. Printing, the internet and smartphones all walked this road: expensive first, then cheap, then everyone's.",
+    essayPull:"There is one real watershed: how fast open models catch up. Shrink the lag to weeks and frontier intelligence can't command a fortune; stretch it past a year and intelligence becomes a scarce resource.",
+    essay3:"One layer no data can settle: who gets the time AI saves. Technology decides how big the cake can be; institutions and people decide how it is shared. The needle can tell you whether intelligence is getting cheaper or scarcer — it cannot tell you whether freedom follows. That part people have to win themselves.",
+    methodTitle:"Method & sources",
+    method1:"Direction score = weighted average of five indicators: open lag 30%, price of intelligence 25%, compute concentration 20%, subscription ladder 15%, free floor 10%.",
+    method2:"Each score is converted from public numbers by a fixed rule (e.g. 0 days of lag ≈ +90, 190 days ≈ −100); the rules live in the simulator — drag a slider to recompute.",
+    method3:"This is a 2026-12-17 snapshot, not a live feed; it updates when a major model ships or prices move. Vendor-reported benchmarks don't enter the indicators — only independent evaluations and list prices.",
+    footL:"Which Way Is AI Going · a dashboard for the direction of the AI age",
+    dayUnit:" days", perYear:"×/yr",
+    verdicts:[
+      "The needle tips clearly cyberpunk: intelligence is a scarce resource, money buys it first, and the gap is widening.",
+      "Leaning cyberpunk: the bar for frontier intelligence is rising and cheap models are struggling to keep up.",
+      "Dead center of a tug-of-war: tiered on the surface, drifting toward everyone-can-afford-it underneath, the two forces cancelling for now. The open-model catch-up speed is the number to watch — it moves every day.",
+      "Leaning toward abundance: cheap intelligence is raising the floor faster than the frontier can raise the bar.",
+      "Clearly toward abundance: the best intelligence is within nearly everyone's reach — compute equality is happening."
+    ],
+    verdictsSim:[
+      "This world is deeply cyberpunk: intelligence is scarce and the gap only widens.",
+      "This world leans cyberpunk: the bar rises, the chase gets harder.",
+      "This world is still a tug-of-war: tiered on top, drifting toward abundance underneath.",
+      "This world leans abundant: the floor rises faster than the bar.",
+      "This world is abundant: frontier intelligence is within everyone's reach."
+    ]
+  }
+};
+
+var CARDS = [
+  { score:-17, weight:"30%",
+    zh:{k:"指标一 · 开源滞后", t:"开源模型落后顶级多少天？", big:"107", unit:" 天", chip:"拉锯", chipCls:"mid",
+      p:"12 月 3 日实测：最强的开源权重 Kimi K3.1 Pro（337 分）达到的水平，闭源模型 93 天前就已达到；此后没有更强的开源权重被独立测评收录，滞后每天自动加一，到 12 月 17 日约为 107 天。它 11 月 4 日发布当天，滞后只有 64 天。两年来各家旗舰开源的滞后一直卡在 2 到 6 个月——没被甩开，也没追平。这个数字越小，顶级智力越卖不出天价。",
+      src:"来源：Raschka 基于 Artificial Analysis Progress Index v1 的分析，2026-12-03"},
+    en:{k:"Indicator 1 · Open lag", t:"How far behind are open models?", big:"107", unit:" days", chip:"Tug-of-war", chipCls:"mid",
+      p:"Measured Dec 3: the best open weights, Kimi K3.1 Pro (337), matched a level closed models had reached 93 days earlier. No stronger open weights have entered independent evaluations since, so the lag grows a day per day — about 107 days by Dec 17. On its Nov 4 release day it was just 64 days. Flagship open releases have sat 2–6 months behind for two years — never dropped, never caught up. The smaller this number, the less a fortune frontier intelligence can command.",
+      src:"Source: Raschka's analysis on Artificial Analysis Progress Index v1, 2026-12-03"} },
+  { score:85, weight:"25%",
+    zh:{k:"指标二 · 智力价格", t:"昨天的旗舰，今天多少钱？", big:"150×", unit:" 更便宜", chip:"强力拉向丰裕", chipCls:"abund",
+      p:"2023 年 GPT-4 的输出价是 $60/百万 token；今天买到同等能力只要约 $0.40。同等能力的价格大致以每年约 10 倍的速度下跌。前沿本身依然贵（GPT-6.3 Astra 输出 $40），但「够用的智力」已经塌到几毛钱——这是丰裕一侧最硬的证据。",
+      src:"来源：Capital & Compute 价格史汇总；a16z LLMflation；Epoch AI（2025-03）"},
+    en:{k:"Indicator 2 · Price of intelligence", t:"What does yesterday's flagship cost today?", big:"150×", unit:" cheaper", chip:"Strong pull to abundance", chipCls:"abund",
+      p:"GPT-4's output cost $60 per million tokens in 2023; the same capability costs about $0.40 today. Equal capability gets roughly 10× cheaper per year. The frontier itself stays pricey (GPT-6.3 Astra output: $40), but good-enough intelligence has collapsed to cents — the hardest evidence on the abundance side.",
+      src:"Sources: Capital & Compute price history; a16z LLMflation; Epoch AI (2025-03)"} },
+  { score:-75, weight:"20%",
+    zh:{k:"指标三 · 算力集中度", t:"造智力的机器在谁手里？", big:"80–90%", unit:" 一家独占", chip:"强力拉向赛博朋克", chipCls:"cyber",
+      p:"英伟达占 AI 加速器支出的约八到九成（第三方估计，口径不一）；五大云厂商 2026 年资本开支合计约 $6,020 亿，其中约四分之三投向 AI。模型可以开源，跑模型的芯片和电站不能——这是赛博朋克一侧最硬的证据。",
+      src:"来源：The Teardown 汇总的第三方估计，2026-06-02（份额为估计值）"},
+    en:{k:"Indicator 3 · Compute concentration", t:"Who owns the machines that make intelligence?", big:"80–90%", unit:" one company", chip:"Strong pull to cyberpunk", chipCls:"cyber",
+      p:"Nvidia takes roughly 80–90% of AI accelerator spend (third-party estimates vary by definition); the top five hyperscalers' 2026 capex totals about $602B, around three-quarters of it AI-directed. Models can be open-sourced; the chips and power plants that run them cannot — the hardest evidence on the cyberpunk side.",
+      src:"Source: third-party estimates compiled by The Teardown, 2026-06-02 (shares are estimates)"} },
+  { score:-43, weight:"15%",
+    zh:{k:"指标四 · 订阅梯队", t:"用上最强模型，要付多少？", big:"$20→$500", unit:" /月", chip:"拉向赛博朋克", chipCls:"cyber",
+      p:"GPT-6.3 Astra 12 月 11 日发布，免费与 Go 档用不到，Plus $20/月起，Pro 分 $100、$200、$500 三档——顶档是 Plus 的 25 倍。好消息是 Plus 就能用上前沿、且用量变为上一代的 3 倍；坏消息是「智力分档收费」已经成了明码标价的制度。",
+      src:"来源：AI Magazine / The Threshold 对 OpenAI 刊例的核对，2026-12-11/12"},
+    en:{k:"Indicator 4 · Subscription ladder", t:"What does the strongest model cost you?", big:"$20→$500", unit:" /mo", chip:"Pulls cyberpunk", chipCls:"cyber",
+      p:"GPT-6.3 Astra shipped Dec 11: unavailable on Free and Go, from $20/month on Plus, with Pro at $100, $200 and $500 — the top rung is 25× Plus. The good news: Plus already reaches the frontier, with 3× the previous generation's allowance. The bad news: tiered intelligence is now a published price list.",
+      src:"Sources: AI Magazine / The Threshold checks of OpenAI list prices, 2026-12-11/12"} },
+  { score:55, weight:"10%",
+    zh:{k:"指标五 · 免费底线", t:"一分钱不花，能用到什么？", big:"$0", unit:" 起步", chip:"拉向丰裕", chipCls:"abund",
+      p:"DeepSeek V4.1 Flash（12 月 14 日 1214 快照）权重以 MIT 许可开源，App 免费对话，API 闲时输入 $0.15、输出 $0.60/百万 token——输出价只有 GPT-6.3 Astra 的约六十七分之一。底线不只是免费，而且每年都在变强。",
+      src:"来源：ModelBrief 对 DeepSeek 官方价目与模型卡的核对，2026-12-14/15"},
+    en:{k:"Indicator 5 · The free floor", t:"What do you get for zero money?", big:"$0", unit:" to start", chip:"Pulls to abundance", chipCls:"abund",
+      p:"DeepSeek V4.1 Flash (the Dec 14 '1214' snapshot) ships MIT-licensed weights, a free app, and off-peak API prices of $0.15 input / $0.60 output per million tokens — output at roughly one sixty-seventh of GPT-6.3 Astra's price. The floor is not just free; it gets stronger every year.",
+      src:"Source: ModelBrief check of DeepSeek's official pricing and model card, 2026-12-14/15"} }
+];
+
+var LAG_BARS = [
+  {name:{zh:"Llama 3.1 405B（2024-07）",en:"Llama 3.1 405B (2024-07)"}, v:71},
+  {name:{zh:"DeepSeek-R1（2025-01）",en:"DeepSeek-R1 (2025-01)"}, v:130},
+  {name:{zh:"Kimi K3（2026-07）",en:"Kimi K3 (2026-07)"}, v:95},
+  {name:{zh:"Kimi K3.1 Pro（2026-11）",en:"Kimi K3.1 Pro (2026-11)"}, v:64, cls:"teal"},
+  {name:{zh:"Amazon Ergo · 美国开源（2026-12）",en:"Amazon Ergo · US open (2026-12)"}, v:175, cls:"rose"}
+];
+var PRICE_BARS = [
+  {name:{zh:"GPT-4（2023 发布价）",en:"GPT-4 (2023 launch)"}, v:60, label:"$60", cls:"rose"},
+  {name:{zh:"GPT-6.3 Astra（前沿）",en:"GPT-6.3 Astra (frontier)"}, v:40, label:"$40"},
+  {name:{zh:"Kimi K3.1 Pro（开源权重）",en:"Kimi K3.1 Pro (open weights)"}, v:10, label:"$10", cls:"teal"},
+  {name:{zh:"DeepSeek V4.1 Flash（峰时）",en:"DeepSeek V4.1 Flash (peak)"}, v:1.2, label:"$1.20", cls:"teal"},
+  {name:{zh:"GPT-4 级能力（今天地板价）",en:"GPT-4-class capability (today's floor)"}, v:0.4, label:"~$0.40", cls:"teal"}
+];
+
+var TIMELINE = [
+  {cls:"abund", date:"2026-11-04",
+   zh:{t:"Kimi K3.1 Pro 权重公开", p:"当时最强的开源权重，发布当天只落后闭源前沿 64 天——两年来的最小滞后。API $2/$10 每百万 token，权重免费下载（1.56TB，需集群）。"},
+   en:{t:"Kimi K3.1 Pro weights go public", p:"The strongest open weights of the moment, just 64 days behind the closed frontier on release day — the smallest lag in two years. API $2/$10 per million tokens; weights free to download (1.56TB, cluster required)."}},
+  {cls:"cyber", date:"2026-12-01",
+   zh:{t:"Amazon Ergo 开源，美国开源仍慢半拍", p:"美国最强开源权重发布当天滞后 175 天，约六个月——和中国开源领跑者之间也差着约三个月。开源不是铁板一块。"},
+   en:{t:"Amazon Ergo opens; US open weights still trail", p:"The best US open weights launched 175 days behind, about six months — and roughly three months behind China's open leader. 'Open' is not one bloc."}},
+  {cls:"", date:"2026-12-03",
+   zh:{t:"滞后被量出来：93 天", p:"Raschka 用同一标尺算清：开源领跑者离前沿 93 天，且只要没有新开源发布，这个数字每天自动加一。指针的核心指标有了可复算的口径。"},
+   en:{t:"The lag gets measured: 93 days", p:"Raschka put it on one scale: the open leader sits 93 days behind the frontier, and the number grows by one every day no better open model ships. The needle's core indicator now has a reproducible definition."}},
+  {cls:"cyber", date:"2026-12-11",
+   zh:{t:"GPT-6.3 Astra 发布，免费档无缘", p:"新旗舰 API $8/$40 每百万 token，Plus 起可用、用量变 3 倍，Pro 顶档仍是 $500/月，免费与 Go 档用不到。前沿继续抬高，门票继续分档。"},
+   en:{t:"GPT-6.3 Astra ships; free tiers left out", p:"The new flagship: API $8/$40 per million tokens, available from Plus with 3× the allowance, Pro still topping out at $500/month, nothing for Free or Go. The frontier rises; the ticket stays tiered."}},
+  {cls:"abund", date:"2026-12-14",
+   zh:{t:"DeepSeek V4.1 Flash 更新到 1214 快照", p:"强化自主操作电脑，价格不变：峰时输入 $0.30、输出 $1.20，闲时半价，权重 MIT 开源。地板又抬高了一格，价格一分没涨。"},
+   en:{t:"DeepSeek V4.1 Flash updates to the 1214 snapshot", p:"Stronger autonomous computer use, same price: $0.30 input / $1.20 output at peak, half off-peak, MIT-licensed weights. The floor rises another notch; the price doesn't move."}}
+];
+
+var lang = "zh";
+var DEFAULTS = { lag:107, price:10, conc:85, sub:500 };
+var FLOOR_SCORE = 55;
+
+function clamp(v){ return Math.max(-100, Math.min(100, v)); }
+function computeScore(s){
+  var lagScore   = clamp(90 - s.lag);
+  var priceScore = clamp(85 * Math.log10(Math.max(1, s.price)));
+  var concScore  = clamp(105 - 2.12 * s.conc);
+  var subScore   = clamp(20 - 45 * Math.log10(s.sub / 20));
+  return 0.30*lagScore + 0.25*priceScore + 0.20*concScore + 0.15*subScore + 0.10*FLOOR_SCORE;
+}
+function verdictIdx(score){
+  if (score < -40) return 0;
+  if (score < -10) return 1;
+  if (score <= 10) return 2;
+  if (score <= 40) return 3;
+  return 4;
+}
+function fmtScore(score){
+  var r = Math.round(score);
+  return (r > 0 ? "+" : "") + r;
+}
+function setNeedle(score){
+  var deg = score / 100 * 82;
+  document.getElementById("needle").style.transform = "rotate(" + deg + "deg)";
+  document.getElementById("scoreNum").textContent = fmtScore(score);
+}
+
+function renderCards(){
+  var html = "";
+  CARDS.forEach(function(c){
+    var d = c[lang];
+    var left = (c.score + 100) / 2;
+    html += '<article class="card">'
+      + '<div class="kicker">' + d.k + ' · ' + c.weight + '</div>'
+      + '<h3>' + d.t + '</h3>'
+      + '<div class="big mono">' + d.big + '<small>' + d.unit + '</small></div>'
+      + '<div><span class="chip ' + d.chipCls + '">' + d.chip + ' · ' + fmtScore(c.score) + '</span></div>'
+      + '<p>' + d.p + '</p>'
+      + '<div class="meter"><div class="track"><div class="dot" style="left:' + left + '%"></div></div>'
+      + '<div class="ends"><span>−100</span><span>0</span><span>+100</span></div></div>'
+      + '<div class="src">' + d.src + '</div>'
+      + '</article>';
+  });
+  document.getElementById("cards").innerHTML = html;
+}
+function renderBars(){
+  var maxLag = 190, html = "";
+  LAG_BARS.forEach(function(b){
+    html += '<div class="bar-row"><div class="name">' + b.name[lang] + '</div>'
+      + '<div class="bar-track"><div class="bar-fill ' + (b.cls||"") + '" style="width:' + (b.v/maxLag*100) + '%"></div></div>'
+      + '<div class="val mono">' + b.v + I18N[lang].dayUnit + '</div></div>';
+  });
+  document.getElementById("lagBars").innerHTML = html;
+  html = "";
+  PRICE_BARS.forEach(function(b){
+    var w = (Math.log10(b.v) + 1) / (Math.log10(60) + 1) * 100;
+    html += '<div class="bar-row"><div class="name">' + b.name[lang] + '</div>'
+      + '<div class="bar-track"><div class="bar-fill ' + (b.cls||"") + '" style="width:' + Math.max(4,w) + '%"></div></div>'
+      + '<div class="val mono">' + b.label + '</div></div>';
+  });
+  document.getElementById("priceBars").innerHTML = html;
+}
+function renderTimeline(){
+  var html = "";
+  TIMELINE.forEach(function(t){
+    var d = t[lang];
+    html += '<div class="tl-item ' + t.cls + '"><div class="tl-date mono">' + t.date + '</div>'
+      + '<h4>' + d.t + '</h4><p>' + d.p + '</p></div>';
+  });
+  document.getElementById("timeline").innerHTML = html;
+}
+
+function currentSliders(){
+  return {
+    lag: +document.getElementById("inLag").value,
+    price: +document.getElementById("inPrice").value,
+    conc: +document.getElementById("inConc").value,
+    sub: +document.getElementById("inSub").value
+  };
+}
+function isDefault(s){
+  return s.lag===DEFAULTS.lag && s.price===DEFAULTS.price && s.conc===DEFAULTS.conc && s.sub===DEFAULTS.sub;
+}
+function refresh(){
+  var s = currentSliders();
+  var score = computeScore(s);
+  setNeedle(score);
+  document.getElementById("outLag").textContent = s.lag + I18N[lang].dayUnit;
+  document.getElementById("outPrice").textContent = s.price + I18N[lang].perYear;
+  document.getElementById("outConc").textContent = s.conc + "%";
+  document.getElementById("outSub").textContent = "$" + s.sub;
+  document.getElementById("simScore").textContent = fmtScore(score);
+  document.getElementById("verdict").textContent = I18N[lang].verdicts[verdictIdx(score)];
+  document.getElementById("simVerdict").textContent = isDefault(s)
+    ? I18N[lang].verdicts[verdictIdx(score)]
+    : I18N[lang].verdictsSim[verdictIdx(score)];
+}
+
+function applyLang(next){
+  lang = next;
+  document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
+  document.getElementById("btn-zh").setAttribute("aria-pressed", lang==="zh" ? "true" : "false");
+  document.getElementById("btn-en").setAttribute("aria-pressed", lang==="en" ? "true" : "false");
+  var nodes = document.querySelectorAll("[data-i18n]");
+  for (var i=0;i<nodes.length;i++){
+    var key = nodes[i].getAttribute("data-i18n");
+    if (I18N[lang][key]) nodes[i].textContent = I18N[lang][key];
+  }
+  renderCards(); renderBars(); renderTimeline(); refresh();
+}
+
+document.getElementById("btn-zh").addEventListener("click", function(){ applyLang("zh"); });
+document.getElementById("btn-en").addEventListener("click", function(){ applyLang("en"); });
+["inLag","inPrice","inConc","inSub"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", refresh);
+});
+document.getElementById("btnReset").addEventListener("click", function(){
+  document.getElementById("inLag").value = DEFAULTS.lag;
+  document.getElementById("inPrice").value = DEFAULTS.price;
+  document.getElementById("inConc").value = DEFAULTS.conc;
+  document.getElementById("inSub").value = DEFAULTS.sub;
+  refresh();
+  document.getElementById("gaugeCard").scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+applyLang("zh");
+</script>
+</body>
+</html>
