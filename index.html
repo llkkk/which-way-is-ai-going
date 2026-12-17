@@ -1,639 +1,1293 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
-<title>世界往哪走 · Which Way Is AI Going</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1d2b">
+<meta name="description" content="当机器越来越聪明，人会越来越自由吗？用一间翻译社的七小时，试出不同的未来。An interactive thought experiment about who gets the time AI saves.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle r='16' cx='16' cy='16' fill='%23f8c57d'/%3E%3Cpath d='M16 5v11l-8-5' fill='none' stroke='%230d1d2b' stroke-width='3'/%3E%3C/svg%3E">
+<title>消失的七个小时 · 世界往哪走</title>
 <style>
-  :root{
-    --bg:#f4f6f8; --panel:#ffffff; --ink:#141a22; --muted:#5b6675; --line:#dde3ea;
-    --cyber:#d63a5c; --cyber-soft:#fbe7ec; --abund:#0d9488; --abund-soft:#e0f2f0;
-    --amber:#d97706; --track:#e6ebf1; --shadow:0 10px 30px rgba(20,26,34,.08);
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#0d1117; --panel:#161c26; --ink:#e8edf4; --muted:#9aa7b8; --line:#26303f;
-      --cyber:#fb7185; --cyber-soft:#33161f; --abund:#2dd4bf; --abund-soft:#0c2b28;
-      --amber:#fbbf24; --track:#232d3c; --shadow:0 10px 30px rgba(0,0,0,.35);
-    }
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none!important;animation:none!important} }
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
-    line-height:1.65;-webkit-font-smoothing:antialiased;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-  }
-  .wrap{max-width:1060px;margin:0 auto;padding:0 20px 72px}
-  a{color:var(--abund);text-decoration:none}
-  a:hover{text-decoration:underline}
-  button{min-height:40px;cursor:pointer;font:inherit}
-  .serif{font-family:Georgia,"Songti SC","STSong","Noto Serif SC",serif}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+:root{
+  color-scheme:dark;
+  --night:#0d1d2b;--ink:#faf4e6;--muted:#afbec9;--gold:#f8c57d;
+  --line:#304351;--pale:#f5f1e8;--dark:#132938;
+  --serif:Georgia,"Songti SC","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;color:var(--ink);background:var(--night);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;-webkit-font-smoothing:antialiased}
+html:lang(en) body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Liberation Sans",sans-serif}
+::selection{background:#e7b672;color:#101e2a}
+a{color:inherit;text-underline-offset:.22em}
+a,button,input,summary{-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button,summary{cursor:pointer;touch-action:manipulation}
+button{background:none;padding:0;border:0}
+button:disabled{opacity:.52;cursor:default}
+button,summary,a{transition:background .18s,color .18s,border-color .18s,box-shadow .18s}
+:focus-visible{outline:3px solid #7fcbff;outline-offset:4px}
+.paper :focus-visible{outline-color:#9e492c}
+[tabindex="-1"]:focus{outline:0}
+h1,h2,h3,p,blockquote{margin:0}
+h1,h2,h3{font-family:var(--serif);letter-spacing:.015em;font-weight:700;line-height:1.35;text-wrap:balance}
+h2{font-size:clamp(30px,3.05vw,44px)}
+h3{font-size:clamp(20px,1.85vw,27px)}
+:lang(en):is(h1,h2,h3){letter-spacing:-.035em;line-height:1.1}
+em{font-style:normal;color:var(--gold)}
+[hidden]{display:none!important}
+.wrap{width:min(1140px,88%);margin-inline:auto}
+.sr,.sprites,.skip:not(:focus){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;top:12px;left:20px;padding:12px;background:var(--night);z-index:5}
+.ico{display:inline-block;width:1.18em;height:1.18em;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.18em}
+.kicker,.scene-number,.tape time,.log time,.date{font:500 12px/1.5 var(--mono);letter-spacing:.105em;font-variant-numeric:tabular-nums}
+.kicker{display:flex;align-items:center;gap:13px;margin-bottom:16px;color:var(--gold);text-transform:uppercase;letter-spacing:.17em}
+.kicker i{display:inline-block;width:30px;height:1px;background:currentColor}
+.gold,.link,footer a{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;line-height:1.4}
+.gold{border-radius:100px;color:var(--night);background:var(--gold);padding:14px 24px;gap:22px;font-size:16px;font-weight:650}
+.link{font-size:14px;color:var(--muted);font-weight:500}
+header{height:82px;display:flex;align-items:center;gap:40px;position:relative;z-index:1;border-bottom:1px solid var(--line)}
+.brand,nav,nav a,.locale{display:flex;align-items:center;text-decoration:none}
+.brand{margin-right:auto;gap:12px;line-height:1.3}
+.brand svg{width:34px;height:34px;color:var(--gold);flex:none}
+.brand strong{font:700 20px/1.4 var(--serif);letter-spacing:.075em}
+.brand span{border-left:1px solid #52616b;padding-left:13px;font:italic 15px/1.2 Georgia,serif;color:var(--muted)}
+html:lang(en) .brand strong{font-size:20px;letter-spacing:-.015em}
+html:lang(en) .brand span{display:none}
+nav{gap:32px}
+nav a{min-height:44px;font-size:14px;color:#ccd5db}
+.locale{gap:0;position:relative}
+.locale:before{content:"";position:absolute;inset:5px 0;border:1px solid #405465;border-radius:24px;pointer-events:none}
+.locale button{position:relative;min-width:40px;min-height:44px;padding:0 10px;line-height:1;color:var(--muted);font-size:13px;font-weight:650}
+.locale button[aria-pressed="true"]{color:var(--ink)}
+.locale button[aria-pressed="true"]:after{content:"";position:absolute;inset:8px 3px;border-radius:20px;background:#324554;z-index:-1}
+main{overflow:clip}
+#intro{position:relative;display:flex;align-items:center;min-height:clamp(450px,38vw,536px);isolation:isolate}
+.art{position:absolute;top:49%;right:calc((100% - 100vw)/2);transform:translateY(-50%);width:clamp(778px,73vw,1020px);z-index:-1;pointer-events:none}
+.landscape{display:block;width:100%;height:auto}
+.dawn{transform-origin:543px 224px;animation:rise 1.1s cubic-bezier(.28,.7,.36,1)}
+.passing{animation:arrive 4.5s cubic-bezier(.14,.72,.36,1)}
+@keyframes rise{from{transform:translateY(45px);opacity:.25}}
+@keyframes arrive{from{transform:translateX(220px)}}
+@keyframes tick{from{opacity:.55;transform:translateY(4px)}}
+.opening{width:55%;padding:44px 0 54px}
+.opening h1{font-size:clamp(50px,5.2vw,76px);line-height:1.36;font-weight:700;letter-spacing:-.025em;margin-left:-.035em}
+.opening h1:lang(en){font-size:clamp(62px,6.4vw,94px);line-height:.98;letter-spacing:-.04em}
+.opening h1:lang(en) em{display:block;font-style:italic;font-weight:400}
+.opening p{max-width:min(440px,85%);font-size:clamp(17px,1.38vw,20px);line-height:1.9;color:#d9e0e5;margin:21px 0 30px;text-wrap:pretty}
+.opening:lang(en) p{line-height:1.55}
+#workshop{position:relative;padding-top:42px;border-top:1px solid var(--line)}
+.section-top,.tape-head,.outcomes,.role-line,.story-foot,.quest-foot,.tools,.scores,.scale,.saved{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.section-top{align-items:flex-end}
+.section-top .kicker{margin-bottom:10px}
+.section-top .link{color:var(--gold)}
+.lede{color:var(--muted);font-size:16px;margin:14px 0 28px;max-width:52em;line-height:1.85;text-wrap:pretty}
+.lede:lang(en){max-width:49em}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+[data-rule="0"]{--tone:#f7c57d}
+[data-rule="1"]{--tone:#95c7ed}
+[data-rule="2"]{--tone:#8fd8bd}
+[data-rule="3"]{--tone:#f39e87}
+.rules button,.slot{--tint:color-mix(in srgb,var(--tone),var(--night) 89%);background:#142736;border:1px solid var(--line)}
+.rules button{display:flex;gap:13px;text-align:left;align-items:center;padding:22px 18px;border-radius:12px;position:relative}
+.rules button[aria-pressed="true"]{background:var(--tint);border-color:var(--tone)}
+.rules button[aria-pressed="true"]:after{content:"";position:absolute;top:10px;right:10px;width:6px;height:6px;border-radius:50%;background:var(--tone)}
+.rules .ico{font-size:24px;color:var(--tone)}
+.rules b{display:block;font-size:17px;line-height:1.45;font-weight:600}
+.rules small{display:block;margin-top:3px;font-size:13px;line-height:1.5;color:var(--muted)}
+.tape-head{margin:24px 0 6px;color:var(--muted);font-size:14px}
+.tape-head button,.outcomes button,.tools{flex:none}
+.tape{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;position:relative}
+.slot{padding:14px 4px 15px;color:var(--tone);background:var(--tint);border:0;border-top:3px solid var(--tone);border-radius:4px 4px 9px 9px;display:grid;justify-items:center;align-content:start;gap:7px;min-height:105px;position:relative}
+.slot:first-child{--tone:#96a7b4;background:#1a2b39}
+.slot time,.scene-number,.log time{letter-spacing:.055em;font-size:13px}
+.slot .ico{font-size:19px}
+.slot .short{font-size:13px;line-height:1.25}
+.slot.flash{animation:tick .25s ease-out both}
+.slot.required:before{content:"";position:absolute;bottom:-7px;inset-inline:2px;height:2px;background:var(--ink)}
+.outcomes{padding:15px 0 18px}
+.receipt{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.receipt span{font-size:14px;color:var(--muted)}
+.receipt b{margin-inline:4px;font:500 20px/1 var(--mono);color:var(--ink)}
+#pinned{padding:18px 21px;margin:0 0 22px;background:#152838;border-left:2px solid var(--gold)}
+.saved{gap:10px}
+.saved strong{display:block;font-size:14px;font-weight:600}
+.mini{display:flex;gap:3px;margin:8px 0;width:135px}
+.mini i{flex:1;height:9px;border-radius:1px;background:var(--tone,#8297a8)}
+#difference{font-size:15px;color:var(--gold);margin-top:8px}
+.story{border-block:1px solid var(--line);padding:13px 0 20px}
+.roles,.deals{display:flex;align-items:center;gap:8px}
+.roles button,.deals button{border:1px solid transparent;border-radius:32px;font-size:14px;min-height:44px;color:var(--muted);padding:6px 16px}
+.roles button[aria-pressed="true"],.deals button[aria-pressed="true"]{border-color:#4a6074;color:var(--ink);background:#1c3244}
+.scene-number{color:var(--muted)}
+blockquote{font-family:var(--serif);font-weight:700;line-height:1.65;letter-spacing:.02em;font-size:clamp(22px,2.15vw,31px);margin:20px 0 8px;text-wrap:pretty}
+blockquote:lang(en){font-weight:400;line-height:1.35;letter-spacing:-.01em}
+.story-foot p{color:var(--muted);max-width:72%;font-size:16px}
+.story-foot .link,.quest-foot .link:first-child{color:var(--gold)}
+.story-foot .link{text-align:left}
+#challenge{margin-top:22px;border-radius:12px;background:#1b303f;padding-inline:22px}
+#quest{display:flex;align-items:center;width:100%;gap:16px;text-align:left;padding:16px 0}
+#quest .ico{font-size:27px;color:var(--gold)}
+#quest small{display:block;line-height:1.5;color:var(--gold);font-size:12px;letter-spacing:.06em}
+#quest b{line-height:1.5;font:700 21px/1.45 var(--serif)}
+.q-action{margin-left:auto;font-size:14px;color:var(--muted)}
+#quest[aria-expanded=true] .q-action{visibility:hidden}
+.plus{position:relative;display:inline-block;margin-left:4px;width:18px;height:18px;flex:none}
+.plus:before,.plus:after{content:"";position:absolute;background:currentColor;left:0;top:8px;height:2px;width:18px}
+.plus:after{transform:rotate(90deg)}
+details[open]>summary .plus:after,#quest[aria-expanded=true] .plus:after{display:none}
+#case{border-top:1px solid #3e5260;padding:18px 0}
+#case>p,#negotiation p{max-width:52em}
+#response{color:var(--gold);font-weight:500}
+#rush{margin-top:14px}
+.checks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.checks div{font-size:14px;border-bottom:1px solid #4b5b6b;padding:0 0 6px;color:#e1e7ed}
+.checks div.met{color:#a8e4c2;border-color:currentColor}
+#negotiation{margin:16px 0 0}
+.deals{flex-wrap:wrap;margin-top:15px}
+.deals button{border-color:#567181}
+.deals button[aria-pressed="true"]{color:var(--gold);border-color:currentColor}
+.quest-foot{margin-top:12px}
+.small{font-size:14px;line-height:1.85;color:var(--muted)}
+.note{margin-top:20px}
+.turn{padding:78px 0 84px;text-align:center}
+.turn svg{width:42px;height:42px;color:var(--gold);margin-bottom:16px}
+.turn p{font:700 clamp(27px,3.1vw,44px)/1.55 var(--serif);letter-spacing:.02em}
+.turn p:lang(en){line-height:1.22;letter-spacing:-.025em}
+.turn p:lang(en) em{font-style:italic;font-weight:400}
+.paper{--muted:#495d67;--rule:#c7c9c1;--accent:#875428;--gold:var(--accent);color:var(--dark);background:var(--pale);color-scheme:light}
+.paper .wrap{padding:78px 0 72px}
+.paper .wrap+.wrap{border-top:1px solid #a4aca8}
+.paper .lede{font-size:17px;margin-bottom:36px}
+#evidence{margin:0 0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+#evidence article{border-top:2px solid var(--dark);display:flex;flex-direction:column;gap:12px;padding-top:14px}
+#evidence h3{min-height:2.75em}
+#evidence h3:lang(en){min-height:2.2em}
+.date{color:var(--accent)}
+#evidence p{line-height:1.8}
+#evidence .limit{font-style:normal;color:var(--muted);margin-bottom:12px}
+#evidence a{font-size:13px;line-height:1.5;margin-top:auto}
+#evidence a,.archive-body a{color:#275465}
+.atlas{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8%;margin-bottom:30px}
+.matrix{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px}
+.matrix span{align-self:center;text-align:center;font-size:14px;padding:4px;color:var(--muted)}
+.matrix button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;border:1px solid var(--rule);padding:14px 8px;border-radius:7px;min-height:98px;font-weight:550;font-size:16px;line-height:1.25;background:#efeae0}
+.matrix button[aria-pressed="true"]{background:var(--dark);color:#ffda9f;border-color:var(--dark)}
+.matrix svg{height:32px;width:42px}
+#world h3{font-size:clamp(25px,2.25vw,32px)}
+#world p{font-size:17px;margin-top:12px}
+#world p:last-child{color:var(--accent)}
+#archive{margin-top:36px;border-block:1px solid #a4aca8}
+summary{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{font:700 22px/1.55 var(--serif)}
+summary small{display:block;font-size:13px;letter-spacing:.03em;color:var(--muted)}
+.archive-body{padding:6px 0 18px}
+#signals{margin:18px 0 26px}
+#signals article{padding:16px 0;border-top:1px solid var(--rule);display:grid;grid-template-columns:1.25fr 2.6fr 1.15fr;gap:28px;align-items:start}
+#signals h3{font-weight:650;font-family:inherit;font-size:16px;line-height:1.6;letter-spacing:normal}
+#signals p{font-size:15px;color:var(--muted)}
+#signals a{font-size:14px}
+#signals .ref{display:flex;gap:10px;flex-direction:column}
+.sandbox{display:grid;grid-template-columns:1fr 1fr;gap:9%;padding:36px;background:#eae6dc;border-radius:10px}
+.sandbox p{margin:10px 0;font-size:15px;color:var(--muted)}
+.scale{font-size:13px;margin-top:28px}
+.rail{margin:12px 8px 18px;height:4px;background:linear-gradient(to right,#b4664b,#bdac8b,#297a6a);position:relative}
+.rail:before{content:"";position:absolute;left:50%;top:-5px;height:14px;border-left:1px solid #3b545a}
+#needle{width:16px;height:16px;position:absolute;top:50%;transform:translate(-50%,-50%);background:var(--dark);border:2px solid #fbf9ee;border-radius:100%;transition:left .18s}
+.scores span{font-size:14px}
+.scores strong{font:600 20px var(--mono)}
+#sliders label{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+#sliders output{font-family:var(--mono);color:var(--accent)}
+input[type=range]{display:block;width:100%;margin:0;height:38px;accent-color:var(--dark)}
+.method{margin-top:12px}
+.method summary{font-size:16px;font-weight:600;padding-block:16px}
+.method code{display:block;padding:12px 0;font:14px/1.85 var(--mono)}
+.log{display:grid;grid-template-columns:1fr 2fr;margin-top:60px;gap:24px}
+.log .kicker{margin-bottom:4px}
+.log time{color:var(--muted)}
+.log p{margin-top:16px;line-height:1.95}
+footer.wrap{display:flex;align-items:center;gap:26px;padding:38px 0}
+footer p{margin-right:auto;font-family:var(--serif);font-size:19px}
+footer a{font-size:14px;color:var(--muted)}
+dialog{width:min(480px,92%);color:var(--ink);background:#172b3c;border:1px solid #566a79;border-radius:17px;padding:30px;max-height:90vh}
+dialog::backdrop{background:#030917bd}
+dialog h2{font-size:26px;padding-right:36px;margin-bottom:16px}
+dialog p{color:var(--muted);font-size:15px}
+dialog .gold{padding:10px 20px;font-size:14px}
+#close{position:absolute;top:14px;right:14px;width:44px;font-size:17px}
+dialog label{display:block;margin-top:18px;font-size:14px}
+dialog input{width:100%;border:1px solid #39566d;border-radius:6px;padding:11px 9px;font:16px var(--mono);margin:6px 0 10px;background:var(--night)}
+#copyStatus{color:var(--gold)}
+#questMeter{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;text-align:left;min-height:44px;background:#1b303f;padding:11px 14px;border-radius:8px;margin-top:18px;color:var(--muted);font-size:14px}
+#questMeter strong{flex:none;color:var(--gold);font-size:13px}
+#twins{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#twins button{padding:6px 12px;min-height:44px;border:1px solid #687d82;border-radius:8px;font-size:13px}
+@media (hover:hover){
+  a:hover,.link:enabled:hover,nav a:hover,.locale button:hover{color:var(--gold)}
+  .gold:hover{background:#ffda9d;color:var(--night)}
+  .rules button:hover,.slot:not(:first-child):hover{box-shadow:inset 0 0 0 1px var(--tone)}
+  .roles button:hover,.deals button:hover,.matrix button:hover{border-color:currentColor}
+}
+@media(min-width:1490px){
+  .art{right:-175px}
+  .art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 86%,var(--night))}
+}
+@media(max-width:1140px){
+  .wrap{width:90%}
+  .art{right:-100px;width:86vw}
+  .rules button{padding:18px 13px;gap:10px}
+  .rules .ico{font-size:20px}
+  .rules b{font-size:16px}
+  .receipt{gap:15px}
+  #evidence{gap:25px}
+}
+@media(max-width:950px){
+  header{gap:24px;height:72px}
+  nav{gap:22px}
+  .brand span{display:none}
+  .art{right:-160px;width:830px}
+  .opening{width:57%}
+  .opening h1{font-size:5.8vw}
+  .opening h1:lang(en){font-size:7.6vw}
+  .opening p{max-width:80%}
+  #intro{min-height:425px}
+  .rules{grid-template-columns:1fr 1fr;gap:8px}
+  .rules button{padding:16px 20px;gap:15px}
+  .rules .ico{font-size:23px}
+  .rules b{font-size:17px}
+  #evidence{gap:22px}
+  .outcomes,.saved{flex-wrap:wrap}
+  .saved .receipt{order:3;width:100%}
+  .atlas{gap:5%}
+  .matrix button{font-size:15px}
+  .sandbox{padding:24px;gap:6%}
+  #signals article{grid-template-columns:1fr 2fr;gap:8px 20px}
+  #signals .ref{grid-column:2;flex-direction:row;flex-wrap:wrap;gap:16px}
+}
+@media(min-width:741px) and (max-width:950px){.art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--night),rgba(13,29,43,.8) 33%,transparent 50%)}.opening p{text-wrap:balance}}
+@media(max-width:740px){
+  .wrap{width:calc(100% - 44px)}
+  header{height:64px;gap:18px}
+  .brand{gap:8px}
+  .brand svg{width:27px;height:27px}
+  .brand strong{font-size:17px}
+  html:lang(en) .brand strong{font-size:17px}
+  nav{gap:18px}
+  .locale button{min-width:35px;padding:0 8px}
+  #intro{align-items:start;min-height:0;display:block;padding-bottom:clamp(226px,61vw,300px)}
+  .opening{padding:33px 0 0;width:100%;position:relative}
+  .opening .kicker{margin-bottom:11px}
+  .opening h1{font-size:clamp(36px,10.65vw,58px);letter-spacing:0}
+  .opening h1:lang(en){font-size:clamp(47px,11vw,64px)}
+  .opening p,.opening:lang(en) p{max-width:400px;font-size:16px;line-height:1.75;margin:12px 0 18px}
+  .opening p:lang(en){line-height:1.5}
+  .opening .gold{font-size:15px;padding:12px 18px;gap:14px}
+  .art{width:clamp(560px,148vw,720px);top:auto;bottom:-15px;right:47%;transform:translateX(50%)}
+  .art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,transparent 68%,var(--night) 98%)}
+  .kicker{font-size:11px;letter-spacing:.12em;gap:10px;margin-bottom:12px}
+  .kicker i{width:20px}
+  #workshop{padding-top:28px}
+  h2{font-size:clamp(24px,6.5vw,32px);line-height:1.45}
+  .section-top{gap:8px;align-items:flex-end}
+  .section-top .kicker{margin-bottom:6px}
+  .section-top .link{flex:none;font-size:13px;min-height:40px;gap:4px}
+  .lede,.paper .lede{margin:12px 0 20px;font-size:15px;line-height:1.8}
+  .rules button{padding:12px 10px;gap:9px}
+  .rules b{font-size:15px}
+  .rules small{font-size:12px;margin-top:2px}
+  .rules .ico{font-size:18px}
+  .rules button[aria-pressed="true"]:after{width:5px;height:5px;right:7px;top:7px}
+  .tape-head{margin:15px 0 10px;font-size:13px;gap:12px;line-height:1.6}
+  .tape-head .link{font-size:13px;gap:5px}
+  .tape{gap:3px}
+  .slot{min-height:76px;border-radius:3px 3px 6px 6px;padding:9px 0 10px;gap:9px}
+  .slot time{font-size:13px}
+  .slot .zeroes{display:none}
+  .slot .short{display:none}
+  .slot .ico{font-size:17px}
+  .receipt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+  .receipt span{display:flex;flex-direction:column;text-align:center;line-height:1.4;font-size:13px}
+  .receipt b{display:block;order:-1;margin:0 0 5px}
+  .outcomes{padding:19px 0 4px;justify-content:flex-end;gap:5px}
+  #pinned{padding:10px 13px 14px}
+  #pinned .receipt b{font-size:18px}
+  #difference{font-size:14px}
+  .story{padding:12px 0 13px}
+  .story-foot{display:block}
+  .story-foot p{max-width:none;font-size:15px}
+  .story-foot .link{margin-top:8px;text-align:left}
+  .roles{gap:4px}
+  .roles button{font-size:14px;padding:6px 13px}
+  .role-line{gap:8px;flex-wrap:wrap}
+  .scene-number{font-size:11px}
+  blockquote{font-size:21px;line-height:1.65;margin:12px 0}
+  #challenge{padding-inline:15px}
+  #quest{gap:10px;padding:14px 0}
+  #quest .ico{font-size:21px}
+  #quest b{font-size:18px}
+  #quest .q-action{font-size:13px}
+  #case{font-size:15px}
+  .checks{grid-template-columns:1fr 1fr}
+  .deals button{padding:6px 11px}
+  .small{font-size:13px}
+  .turn{padding:54px 0 55px}
+  .turn svg{width:34px;height:34px}
+  .turn p{font-size:clamp(23px,5.75vw,29px);letter-spacing:0}
+  .paper .wrap{padding:50px 0}
+  #evidence{grid-template-columns:auto;gap:30px;margin-top:30px}
+  #evidence h3,#evidence h3:lang(en){min-height:0;font-size:22px}
+  #evidence article{gap:9px}
+  #evidence .limit{margin-bottom:6px}
+  .atlas{grid-template-columns:auto;gap:22px;margin-bottom:22px}
+  #world p,#world p:last-child{margin-top:8px;font-size:16px}
+  #world h3{font-size:22px}
+  .matrix span{font-size:13px;padding:2px}
+  .matrix button{min-height:87px;font-size:14px;padding:9px 5px}
+  .matrix svg{height:26px}
+  #archive{margin-top:24px}
+  summary{padding:18px 0;gap:12px}
+  summary b{font-size:19px}
+  #signals article{display:block}
+  #signals p{margin:6px 0}
+  .sandbox{display:block;padding:20px 16px}
+  #sliders{margin-top:18px}
+  .method code{font-size:12px}
+  .log{display:block;margin-top:36px}
+  .log h3{margin-top:18px}
+  footer.wrap{flex-wrap:wrap;padding:28px 0 16px;gap:8px 22px}
+  footer p{width:100%;font-size:17px}
+}
+@media(max-width:600px){
+  nav a:first-child{display:none}
+  html:lang(en) nav{display:none}
+  .section-top:lang(en){position:relative}
+  .section-top:lang(en) .kicker{margin-bottom:16px}
+  .section-top:lang(en) .link{position:absolute;right:0;top:-12px}
+  #quest:lang(en) .q-action{display:none}
+  #quest .plus{margin-left:auto}
+  .q-action+.plus{margin-left:4px}
+  #quest:lang(en) .plus{margin-left:auto}
+}
+@media(max-width:430px){
+  header{gap:12px}
+  .wrap{width:calc(100% - 36px)}
+  .art{right:42%}
+  nav{gap:11px}
+  nav a{font-size:13px}
+  .rules:lang(en) button{align-items:flex-start;padding-inline:10px;gap:6px}
+  .rules:lang(en) .ico{font-size:15px;margin-top:3px}
+  .rules:lang(en) b{font-size:14px}
+  .rules:lang(en) small{line-height:1.4}
+  .roles:lang(en) button{font-size:13px;padding-inline:9px}
+  .mini{width:110px}
+  .q-action+.plus{margin-left:0}
+}
+@media(max-width:360px){
+  html:lang(en) .brand strong{font-size:15px}
+  .opening .kicker:lang(en){letter-spacing:.075em;font-size:10px}
+  .wrap{width:calc(100% - 28px)}
+  nav{display:none}
+  .brand strong{letter-spacing:0}
+  .section-top:not(:lang(en)) h2{font-size:21px}
+  .rules button,.rules:lang(en) button{padding:11px 7px;gap:6px}
+  .rules .ico{font-size:15px}
+  .rules small{font-size:11.5px}
+  .art{right:44%;bottom:-16px}
+  .scene-number{display:none}
+  .q-action{display:none}
+  .q-action+.plus{margin-left:auto}
+  .story-foot .link{font-size:13px}
+  .method code{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
+@media(forced-colors:active){
+  [aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-3px}
+  .slot{border:1px solid}
+  .art{display:none}
+}
 
-  /* top bar */
-  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0 6px;flex-wrap:wrap}
-  .brand{font-weight:700;letter-spacing:.02em;font-size:15px}
-  .brand span{color:var(--muted);font-weight:500}
-  .langtoggle{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
-  .langtoggle button{border:0;background:transparent;color:var(--muted);padding:8px 18px;font-size:14px;min-height:40px}
-  .langtoggle button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
-
-  /* hero */
-  .hero{text-align:center;padding:34px 0 8px}
-  .hero h1{font-size:clamp(38px,7vw,64px);line-height:1.15;margin:0 0 14px;font-weight:800}
-  .hero .sub{max-width:680px;margin:0 auto;color:var(--muted);font-size:clamp(15px,2.4vw,18px)}
-  .asof{margin-top:16px;font-size:13px;color:var(--muted)}
-  .asof b{color:var(--ink)}
-
-  .gauge-card{background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
-    padding:28px 22px 22px;margin:28px auto 0;max-width:760px}
-  .gauge-labels{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:clamp(15px,3vw,20px)}
-  .gauge-labels .l{color:var(--cyber);text-align:left}
-  .gauge-labels .r{color:var(--abund);text-align:right}
-  .gauge-labels small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
-  .gauge-svg{width:100%;height:auto;display:block;margin-top:6px}
-  #needle{transform-origin:300px 262px;transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
-  .score-row{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:2px}
-  .score-num{font-size:clamp(44px,8vw,64px);font-weight:800;line-height:1}
-  .score-cap{color:var(--muted);font-size:13px}
-  .verdict{max-width:600px;margin:12px auto 0;font-size:16.5px}
-  .verdict b{color:var(--abund)}
-  .scale-note{color:var(--muted);font-size:12.5px;margin-top:10px}
-
-  /* tug of war */
-  .tug{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px}
-  .tug .side{border-radius:20px;padding:20px 22px;border:1px solid var(--line)}
-  .tug .cyber{background:var(--cyber-soft)}
-  .tug .abund{background:var(--abund-soft)}
-  .tug h3{margin:0 0 8px;font-size:18px}
-  .tug .cyber h3{color:var(--cyber)} .tug .abund h3{color:var(--abund)}
-  .tug ul{margin:0;padding-left:18px;color:var(--ink);font-size:14.5px}
-  .tug li{margin:6px 0}
-  @media (max-width:640px){.tug{grid-template-columns:1fr}}
-
-  section{margin-top:56px}
-  h2.sec{font-size:clamp(24px,4vw,32px);margin:0 0 8px;line-height:1.3}
-  .sec-sub{color:var(--muted);max-width:720px;margin:0 0 22px}
-
-  /* indicator cards */
-  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
-  .card .kicker{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-  .card h3{margin:6px 0 4px;font-size:19px;line-height:1.4}
-  .card .big{font-size:40px;font-weight:800;line-height:1.15;margin:8px 0 2px}
-  .card .big small{font-size:16px;font-weight:600;color:var(--muted)}
-  .card p{color:var(--muted);font-size:14.5px;margin:8px 0 0;flex:1}
-  .card .src{font-size:12.5px;margin-top:14px;color:var(--muted)}
-  .meter{margin-top:16px}
-  .meter .track{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--cyber),var(--amber) 50%,var(--abund))}
-  .meter .dot{position:absolute;top:50%;width:20px;height:20px;border-radius:50%;background:var(--panel);border:3px solid var(--ink);transform:translate(-50%,-50%)}
-  .meter .ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
-  .chip{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;margin-top:10px}
-  .chip.cyber{background:var(--cyber-soft);color:var(--cyber)}
-  .chip.abund{background:var(--abund-soft);color:var(--abund)}
-  .chip.mid{background:var(--track);color:var(--muted)}
-
-  /* bar charts */
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow)}
-  .panel h3{margin:0 0 4px;font-size:18px}
-  .panel .note{color:var(--muted);font-size:13.5px;margin:0 0 18px}
-  .bars{display:flex;flex-direction:column;gap:12px}
-  .bar-row{display:grid;grid-template-columns:170px 1fr 84px;align-items:center;gap:12px;font-size:14px}
-  .bar-row .name{color:var(--muted);text-align:right;line-height:1.35}
-  .bar-row .val{font-weight:700}
-  .bar-track{background:var(--track);border-radius:8px;height:22px;overflow:hidden}
-  .bar-fill{height:100%;border-radius:8px;background:var(--amber)}
-  .bar-fill.teal{background:var(--abund)} .bar-fill.rose{background:var(--cyber)}
-  @media (max-width:560px){
-    .bar-row{grid-template-columns:1fr 72px;grid-template-rows:auto auto}
-    .bar-row .name{text-align:left;grid-column:1}
-    .bar-row .val{grid-column:2;text-align:right}
-    .bar-row .bar-track{grid-column:1/-1}
-  }
-  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  @media (max-width:820px){.two-col{grid-template-columns:1fr}}
-
-  /* timeline */
-  .timeline{border-left:2px solid var(--line);margin-left:6px;padding-left:26px;display:flex;flex-direction:column;gap:22px}
-  .tl-item{position:relative}
-  .tl-item::before{content:"";position:absolute;left:-34px;top:7px;width:14px;height:14px;border-radius:50%;background:var(--panel);border:3px solid var(--amber)}
-  .tl-item.abund::before{border-color:var(--abund)} .tl-item.cyber::before{border-color:var(--cyber)}
-  .tl-date{font-size:13px;color:var(--muted);font-weight:700}
-  .tl-item h4{margin:2px 0 4px;font-size:16.5px}
-  .tl-item p{margin:0;color:var(--muted);font-size:14.5px;max-width:720px}
-
-  /* simulator */
-  .sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 34px}
-  @media (max-width:760px){.sim-grid{grid-template-columns:1fr}}
-  .sim-item label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px;margin-bottom:4px}
-  .sim-item label output{font-weight:800}
-  .sim-item .hint{color:var(--muted);font-size:13px;margin:0 0 8px}
-  input[type="range"]{width:100%;height:40px;accent-color:var(--abund);margin:0}
-  .sim-foot{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
-  .sim-score{font-size:34px;font-weight:800;line-height:1}
-  .sim-verdict{flex:1;min-width:220px;color:var(--muted);font-size:15px}
-  .btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 20px;font-weight:600}
-  .btn:hover{border-color:var(--muted)}
-
-  .essay p{font-size:16.5px;max-width:760px;margin:0 0 16px}
-  .essay .pull{font-size:clamp(20px,3.4vw,26px);line-height:1.5;font-weight:700;max-width:760px;margin:26px 0}
-  .method{color:var(--muted);font-size:14.5px;max-width:820px}
-  .method li{margin:6px 0}
-  .sources{font-size:14px;color:var(--muted);padding-left:20px;max-width:820px}
-  .sources li{margin:8px 0}
-  footer{margin-top:64px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:13.5px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 </style>
 </head>
-<body>
-<div class="wrap">
+<body id="top">
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-fork" viewBox="0 0 32 32">
+    <circle cx="16" cy="16" r="14" stroke="currentColor" fill="none" stroke-width="1.35"/>
+    <path d="M6 24c4-7 13-8 19-19M10 27c0-6 4-13 0-18M20 5h6v6M7 12l3-4 4 3" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 7h17l-4-4m5 14H4l4 4"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4Z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M5 11v10h14V11M12 15V2m-5 5 5-5 5 5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="i-rewind" viewBox="0 0 24 24"><path d="M3 9h6M3 3v6a9 9 0 1 1 1 8"/></symbol>
+  <symbol id="i-playbill" viewBox="0 0 24 24"><path d="m3 8 16-5 1 4a2 2 0 1 0 1 4l1 4-16 5-1-4a2 2 0 1 0-1-4ZM14 6l.5 1.5m.5 2 .5 1.5m.5 2 .5 1.5"/></symbol>
+  <symbol id="i-rule0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="i-rule1" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-rule2" viewBox="0 0 24 24"><path d="M3 4h9l10 10-8 8L3 11Z"/><circle cx="8" cy="8" r="1.25"/></symbol>
+  <symbol id="i-rule3" viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-7-7M10 3a9 9 0 0 0-7 7m0 4a9 9 0 0 0 7 7m4 0a9 9 0 0 0 7-7M8 12h8"/></symbol>
+  <symbol id="i-done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+</svg>
+<noscript>本实验需要 JavaScript。This interactive essay needs JavaScript.</noscript>
+<a class="skip" href="#workshop" data-en="Skip to the experiment">跳到实验</a>
+<header class="wrap">
+  <a href="#top" class="brand"><svg aria-hidden="true"><use href="#i-fork"/></svg><strong data-en="Which Way Is AI Going?">世界往哪走</strong><span lang="en">Which Way Is AI Going?</span></a>
+  <nav aria-label="章节" data-label="Chapters">
+    <a href="#workshop" data-en="Play">实验</a>
+    <a href="#studies" data-en="Evidence">实证</a>
+    <a href="#compass" data-en="Atlas">坐标</a>
+  </nav>
+  <div class="locale" role="group" aria-label="语言 / Language">
+    <button id="zh" lang="zh-CN" aria-pressed="true">中</button>
+    <button id="en" lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
 
-  <div class="topbar">
-    <div class="brand"><span data-i18n="brand">世界往哪走</span> <span>· Which Way Is AI Going</span></div>
-    <div class="langtoggle" role="group" aria-label="Language / 语言">
-      <button id="btn-zh" aria-pressed="true">中文</button>
-      <button id="btn-en" aria-pressed="false">EN</button>
+<main>
+ <section id="intro" class="wrap">
+  <div class="art"><!-- An original horizon. The clock always reads 10:00; people change the rules, not the machine. -->
+<svg class="landscape" viewBox="0 0 920 520" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+ <defs>
+  <radialGradient id="sky" cx="60%" cy="58%" r="57%">
+    <stop stop-color="#f8a16a"/><stop offset=".27" stop-color="#ac685b"/>
+    <stop offset=".53" stop-color="#50516a"/><stop offset=".8" stop-color="#1c3347"/><stop offset="1" stop-color="#0d1d2b"/>
+  </radialGradient>
+  <linearGradient id="dawn" x2="0" y2="1">
+    <stop stop-color="#ffedb5"/><stop offset=".55" stop-color="#ffce81"/><stop offset="1" stop-color="#f98559"/>
+  </linearGradient>
+  <linearGradient id="fade">
+    <stop stop-color="#0d1d2b"/><stop offset=".36" stop-color="#0d1d2b" stop-opacity="0"/>
+    <stop offset=".92" stop-color="#0d1d2b" stop-opacity="0"/><stop offset="1" stop-color="#0d1d2b" stop-opacity=".45"/>
+  </linearGradient>
+  <linearGradient id="mist" x2="0" y2="1">
+    <stop stop-color="#0d1d2b" stop-opacity="0"/><stop offset="1" stop-color="#0d1d2b"/>
+  </linearGradient>
+  <pattern id="warmWindows" width="12" height="13" patternUnits="userSpaceOnUse">
+    <path fill="#f8b77c" opacity=".5" d="M1 1h4v2H1zm6 6h3v2H7z"/>
+  </pattern>
+  <pattern id="railing" width="21" height="27" patternUnits="userSpaceOnUse">
+    <path stroke="#081626" stroke-width="2" d="M1 0v27"/>
+  </pattern>
+  <pattern id="glass" width="24" height="15" patternUnits="userSpaceOnUse">
+    <rect width="17" height="11" x="2" y="2" fill="#fbbe77" rx="1.6"/>
+    <path stroke="#5a4e53" stroke-width="1.4" d="M12 1v12"/>
+  </pattern>
+  <g id="tram">
+    <path d="M-5 18Q-2 2 10 2h104v23H-5Z" fill="#1a2332"/>
+    <path d="M7 6h100v11H3Z" fill="url(#glass)"/>
+    <path d="M15 0h35m11 0h23" stroke="#1a2332" stroke-width="4"/>
+    <path d="M-5 20h119" stroke="#bc7156" stroke-width="2.5"/>
+  </g>
+  <g id="pines"><path fill="#0c1c2b" d="M0 0L-8 27l4-2-10 23 6-2-12 23 5-2-12 27h54L15 67l5 2-12-23 6 2L4 25l4 2Z"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h920v520H0z"/>
+ <g fill="#f8cf94" id="stars"></g>
+ <g fill="none" stroke="#ffdda2">
+   <circle opacity=".16" cx="543" cy="224" r="188"/>
+   <circle opacity=".24" cx="543" cy="224" r="151"/>
+   <circle opacity=".23" cx="543" cy="224" r="142" stroke-dasharray="1 6"/>
+   <path opacity=".45" d="M148 310Q515 301 886 65M292 87Q559 10 780 301" stroke-width=".6" stroke-dasharray="2 5"/>
+   <path d="M224 114h10m-5-5v10M766 83h13m-6.5-6.5v13M420 39h10m-5-5v10M315 210h8m-4-4v8"/>
+ </g>
+ <g class="dawn">
+   <circle cx="543" cy="224" r="119" fill="url(#dawn)"/>
+   <circle cx="543" cy="224" r="108" fill="none" stroke="#97503b" opacity=".34" stroke-dasharray="1 4.655" stroke-width="4"/>
+   <circle cx="543" cy="224" r="108" fill="none" stroke="#914b36" opacity=".75" stroke-dasharray="1.3 55.25" stroke-width="10" transform="rotate(-.35 543 224)"/>
+   <path d="M543 138v86l-54-31" stroke="#673e32" stroke-width="3.8" fill="none" stroke-linecap="round"/>
+   <path d="M543 224l51 36" stroke="#ae6047" stroke-width="1.2"/>
+   <circle fill="#6c4034" cx="543" cy="224" r="5"/>
+   <circle fill="#ffd984" cx="543" cy="224" r="2"/>
+ </g>
+ <g fill="#ffd79d" opacity=".62">
+   <path d="M345 169h91l-25 2h-87zm24 6h78l-21 2h-89zm262 40h124l-37 3H596zm39-7h92l-40 2h-60z"/>
+   <path d="M318 246h196l-42 3H303zm0 7h136l-29 2h-91zm232 29h170l-13 2H561z"/>
+ </g>
+ <path d="M52 356l128-91 39 17 95-50 74 54 25-8 55 28 26-8 49 24 66-38 35 10 30-22 12 4 111-86 120 42v265H0Z" fill="#665364" opacity=".76"/>
+ <path d="M0 331l144-57 118 21 62-28 101 46 52-15 99 25 47-15 85-27 64-33 16 6 57-44 75-2v276H0Z" fill="#343a51" opacity=".78"/>
+ <g id="city"></g>
+ <g fill="#202f41" stroke="#202f41">
+   <path d="M333 367v-74h16v-17h3v-39h3v39h2v17h8v74zm353-9v-77h8v-22h7v-43h3v42h5v22h11v78z"/>
+   <path d="M687 285h31v45h-31zm-351 13h25v42h-25z" fill="url(#warmWindows)" stroke="none"/>
+   <path d="M347 254h12m-10 7h9m336-27h18m-16 8h13" stroke-width="2"/>
+   <circle cx="702" cy="215" r="2.5" fill="#ff9b71"/><circle cx="353" cy="235" r="2.5" fill="#ffbd81"/>
+ </g>
+ <g stroke="#111e2d" fill="none">
+   <path d="M31 219Q345 368 630 300T934 258M710 283L923 311"/>
+   <path d="M0 346h920" stroke-width="1.3"/>
+   <path d="M237 273v100M746 254v132M842 266v120" stroke-width="3"/>
+   <path d="M221 282h33m475-19h36m60 12h33" stroke-width="3"/>
+   <path d="M76 369h844M260 369v64m178-64v64m178-64v64m178-64v64" stroke-width="9"/>
+ </g>
+ <g class="passing"><use href="#tram" x="265" y="340"/><use href="#tram" x="382" y="340"/><use href="#tram" x="499" y="340"/>
+   <path d="M409 340l12-9-14-9m-5 0h12" fill="none" stroke="#162333" stroke-width="2"/>
+ </g>
+ <path d="M40 397l108-38 21 16 123-2 56 12 113-9 36 12 89 2 51-9 177-1 106-21v161H0Z" fill="#132536"/>
+ <g><use href="#pines" x="216" y="318"/><use href="#pines" transform="translate(167 273) scale(1.4)"/><use href="#pines" transform="translate(826 282) scale(1.5)"/><use href="#pines" x="781" y="338"/></g>
+ <path fill="url(#railing)" d="M270 392h650v27H270z"/>
+ <path d="M270 391h650m-650 11h650" stroke="#081626" stroke-width="3"/>
+ <path d="M0 417h920v103H0z" fill="#091624"/>
+ <!-- A visitor under the lamps, and a cat. -->
+ <g fill="#0a1523" stroke="#0a1523" stroke-linecap="round">
+  <path stroke-width="4" d="M732 418V288q0-9-9-9h-22"/>
+  <path d="M709 274l-15 9h28z"/><path stroke="#ffc875" stroke-width="4" d="M702 284h12"/>
+  <path stroke="none" d="M702 287l-66 129h146l-68-129z" fill="#ffcc80" opacity=".055"/>
+  <g transform="translate(623 415)">
+   <path fill="none" stroke-width="5" d="M-3-21L-8 0h-4M1-21L6 0h4"/>
+   <path d="M-7-45L0-48L6-44L10-18L-10-17z" fill="#f19956" stroke-width="2"/>
+   <path fill="#9c543e" d="M4-41l6 3 5 14-9 1z"/>
+   <circle cy="-53" r="6"/><path d="M-7-56q4-8 13-2l3 4h-20z"/>
+   <path d="M-6-45q7 4 14-1l17-2-13 7-7-1-1 1-9-1" fill="#f2bc73" stroke="none"/>
+  </g>
+  <path d="M649 416q-1-6 5-11l-1-6 4 3 4-3v6l1 11z"/>
+  <path d="M654 414q-13 3-13-5" fill="none" stroke-width="2"/>
+ </g>
+ <path fill="url(#fade)" d="M0 0h920v520H0z"/>
+ <path fill="url(#mist)" d="M0 423h920v97H0z"/>
+</svg></div>
+  <div class="opening">
+   <div class="kicker"><i></i><span data-en="Thought experiment 01　/　Work & freedom">思想实验 01　/　劳动与自由</span></div>
+   <h1><span data-en="The missing ">消失的</span><em data-en="seven hours">七个小时</em></h1>
+   <p data-en="It’s 10 am. With AI, you’ve translated a full day’s work. Who gets the seven hours left in your shift?">上午十点，AI 帮你译完了一天的稿子。离下班还有七小时。这段时间归谁？</p>
+   <a class="gold" href="#workshop"><span data-en="Rewrite the day">改写这一天</span><svg aria-hidden="true" class="ico"><use href="#i-down"/></svg></a>
+  </div>
+ </section>
+
+ <section id="workshop" class="wrap" tabindex="-1">
+  <div class="section-top">
+    <div>
+      <div class="kicker"><span data-en="01　/　Fictional shift">01　/　情境推演</span></div>
+      <h2 data-en="One shift, four rules.">同一天，四种排法</h2>
+    </div>
+    <button class="link" id="share"><svg aria-hidden="true" class="ico"><use href="#i-share"/></svg><span data-en="Share / replay">分享或复现</span></button>
+  </div>
+  <p class="lede" data-en="At this translation shop, 09:00–10:00 covers the first job. Each equal-sized job takes one hour including review. Orders are plentiful. The hourly wage is fixed.">翻译社朝九晚五，第一小时已交一份原价稿。假设同样大小的稿件都能在一小时内译完并复核，订单充足，时薪不变。</p>
+  <div class="rules" id="rules" role="group" aria-label="给余下七小时套用一种规则" data-label="Apply a rule to all seven remaining hours"></div>
+  <button id="questMeter" hidden></button>
+  <div class="tape-head">
+    <p data-en="Pick a rule for all seven hours. Tap any slot below to cycle just that hour.">选一条规则安排七小时，轻点下方任一格，单独切换这一小时。</p>
+    <button class="link" id="undo" disabled><svg aria-hidden="true" class="ico"><use href="#i-rewind"/></svg><span data-en="Undo">撤销</span></button>
+  </div>
+  <div id="tape" tabindex="-1" class="tape" role="group" aria-label="按起始时间排列，轻点一格切换规则" data-label="Hourly slots by start time. Tap to change a rule."></div>
+  <div class="outcomes">
+    <div id="receipt" class="receipt"></div>
+    <button id="pinDay" class="link"><svg aria-hidden="true" class="ico"><use href="#i-pin"/></svg><span data-en="Keep for comparison">留下这天作对照</span></button>
+  </div>
+  <div id="pinned" hidden>
+   <div class="saved">
+     <div>
+      <strong data-en="The day you kept">你留下的那一天</strong>
+      <div id="mini" class="mini"></div>
+     </div>
+     <div id="baseline" class="receipt"></div>
+     <div class="tools">
+      <button class="link" id="swapDay"><svg aria-hidden="true" class="ico"><use href="#i-swap"/></svg><span data-en="Swap">互换</span></button>
+      <button class="link" id="removePin" aria-label="取消对照" data-label="Clear comparison"><svg aria-hidden="true" class="ico"><use href="#i-close"/></svg></button>
+     </div>
+   </div>
+   <p id="difference"></p>
+  </div>
+  <div class="story">
+    <div class="role-line">
+      <div class="roles" id="roles" role="group" aria-label="换个视角" data-label="Change perspective"></div>
+      <span class="scene-number" id="scene"></span>
+    </div>
+    <blockquote id="quote"></blockquote>
+    <div class="story-foot">
+      <p id="question"></p>
+      <button class="link" id="other"><svg aria-hidden="true" class="ico"><use href="#i-swap"/></svg><span></span></button>
     </div>
   </div>
-
-  <header class="hero">
-    <h1 class="serif" data-i18n="h1">世界往哪走？</h1>
-    <p class="sub" data-i18n="heroSub">AI 越强，智力越像一种可以买的资源。顶级模型先给有钱人，还是便宜模型把底线一路抬高？这个页面用五个真实指标，给这场拉锯一个指针。</p>
-    <p class="asof"><span data-i18n="asofLabel">数据快照</span> · <b>2026-12-17</b> · <span data-i18n="asofNote">每个指标都附来源与日期，指针随指标更新而动</span></p>
-  </header>
-
-  <div class="gauge-card" id="gaugeCard">
-    <div class="gauge-labels">
-      <div class="l"><span data-i18n="cyberName">赛博朋克</span><small data-i18n="cyberDesc">智力分三六九等，算力攥在少数人手里</small></div>
-      <div class="r"><span data-i18n="abundName">丰裕 · 算力平权</span><small data-i18n="abundDesc">最好的模型人人用得起，时间归自己</small></div>
+  <div id="challenge">
+   <button id="quest" aria-expanded="false" aria-controls="case">
+    <svg aria-hidden="true" class="ico"><use href="#i-playbill"/></svg><span><small data-en="Try a challenge">加一桩难事</small><b data-en="The Wednesday recital">周三的演出</b></span>
+    <span class="q-action" data-en="Take the challenge">接受挑战</span><i class="plus"></i>
+   </button>
+   <div id="case" hidden>
+    <p data-en="The translator’s child plays next door from 14:00 to 16:00 on Wednesday. Keep both hours as paid time off without losing any pay. Can the shop deliver at least four standard jobs (including the first) and two discounted ones?">译者的孩子下午两点到四点在隔壁演出。能让译者带薪看完整场、拿全天工资，同时至少交四份原价稿（含第一份）和两份平价稿吗？</p>
+    <div class="checks" id="checks"></div>
+    <p id="response"></p>
+    <button class="gold" id="rush" hidden data-en="What if the phone rang?">假如开门前电话响了</button>
+    <div id="negotiation" tabindex="-1" hidden>
+      <p data-en="Rewind to Wednesday, before opening. A school needs one more full-price job today for a new student. Five standard jobs, two discounted, two hours at the recital: nine hours won’t fit in eight. Which promise will you renegotiate?">回到周三开门前，学校来电：一名新生今天要多交一份原价译稿。五份原价、两份平价、两小时演出，九小时挤不进八小时。你会跟谁重新谈？</p>
+      <div class="deals" id="deals"></div>
     </div>
-    <svg class="gauge-svg" viewBox="0 0 600 300" role="img" aria-label="Direction gauge">
-      <defs>
-        <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#d63a5c"/><stop offset="0.5" stop-color="#d97706"/><stop offset="1" stop-color="#0d9488"/>
-        </linearGradient>
-      </defs>
-      <path d="M 60 262 A 240 240 0 0 1 540 262" fill="none" stroke="url(#arcGrad)" stroke-width="34" stroke-linecap="round" opacity="0.9"/>
-      <g stroke="var(--panel)" stroke-width="3">
-        <line x1="300" y1="22" x2="300" y2="52"/>
-        <line x1="130" y1="92" x2="152" y2="114"/>
-        <line x1="470" y1="92" x2="448" y2="114"/>
-      </g>
-      <g id="needle">
-        <polygon points="300,58 290,262 310,262" fill="var(--ink)"/>
-      </g>
-      <circle cx="300" cy="262" r="17" fill="var(--ink)"/>
-      <circle cx="300" cy="262" r="7" fill="var(--panel)"/>
-    </svg>
-    <div class="score-row">
-      <span class="score-num mono" id="scoreNum">0</span>
-      <span class="score-cap" data-i18n="scoreCap">方向分（−100 赛博朋克 … +100 丰裕）</span>
+    <div class="quest-foot">
+      <button id="backTape" class="link"><svg aria-hidden="true" class="ico"><use href="#i-up"/></svg><span data-en="Edit the hours">回去改排班</span></button>
+      <button id="resetQuest" class="link" data-en="Start challenge over">重来这道题</button>
     </div>
-    <p class="verdict" id="verdict"></p>
-    <p class="scale-note" data-i18n="scaleNote">指针由下方五个指标加权算出，权重与评分方法公开在页尾——这是一个编辑判断，不是物理量。</p>
+   </div>
   </div>
-
-  <div class="tug">
-    <div class="side cyber">
-      <h3 data-i18n="tugCyberT">往赛博朋克拉的力</h3>
-      <ul>
-        <li data-i18n="tugCyber1">顶级模型只给付费档：免费与 Go 档用不到 GPT-6.3 Astra，Pro 顶档 $500/月，是 Plus 的 25 倍。</li>
-        <li data-i18n="tugCyber2">算力高度集中：英伟达占 AI 加速器支出约八到九成，五大云厂商 2026 年资本开支约 $6,020 亿。</li>
-        <li data-i18n="tugCyber3">开源权重再大也要集群才跑得动：Kimi K3.1 Pro 权重 1.56TB，普通人只能租算力用。</li>
-      </ul>
-    </div>
-    <div class="side abund">
-      <h3 data-i18n="tugAbundT">往丰裕拉的力</h3>
-      <ul>
-        <li data-i18n="tugAbund1">开源只落后三个多月：最强的开源权重离闭源前沿约 107 天（12 月 3 日实测 93 天，此后每天加一），发布当天只有 64 天。</li>
-        <li data-i18n="tugAbund2">智力在贬值：GPT-4 级别的输出价格从 $60 跌到约 $0.40/百万 token，约 150 倍。</li>
-        <li data-i18n="tugAbund3">底线免费：DeepSeek V4.1 Flash 权重 MIT 开源，App 免费，API 闲时输入 $0.15/百万。</li>
-      </ul>
-    </div>
+  <p class="small note" data-en="Here a discount is a shop policy, not a price predicted by AI. A cut means one unpaid hour, not a lost job. No demand, margin or employment effects are estimated.">平价是店主主动打折，并非 AI 算出的降价幅度。削掉一小时不等于失去一份工作。这里不推算市场需求、利润或就业变化。</p>
+  <div class="turn">
+    <svg aria-hidden="true"><use href="#i-fork"/></svg>
+    <p><span data-en="You changed a whole workday.">你改变了整个工作日。</span><br><em data-en="The AI never changed.">AI 的能力，一点没变。</em></p>
   </div>
+  <div class="sr" id="status" role="status" aria-atomic="true"></div>
+ </section>
 
-  <section>
-    <h2 class="sec serif" data-i18n="indTitle">五个指标</h2>
-    <p class="sec-sub" data-i18n="indSub">每个指标回答一个问题，并给出 −100 到 +100 的方向分。分数是编辑评分，原始数字和来源都在卡片上，你可以自己复算、自己不同意。</p>
-    <div class="cards" id="cards"></div>
+ <div class="paper">
+  <section id="studies" class="wrap" tabindex="-1">
+   <div class="kicker"><i></i><span data-en="02　/　Field notes">02　/　现实证据</span></div>
+   <h2 data-en="Where did the time actually go?">现实里，时间去了哪里？</h2>
+   <p class="lede" data-en="An hour on a timesheet, an hour in an app, an hour to yourself. What does each study actually measure?">工时表上的一小时、软件里的一小时、能自己安排的一小时。研究量到了哪一种？</p>
+   <div id="evidence"></div>
+   <p class="small" data-en="Dates refer to publication or revision. The two NBER studies are working papers. The shop’s eight hours becoming one is fiction, not a finding from these studies.">日期为论文发表或修订时间。两篇 NBER 研究为工作论文。翻译社的「八小时变一小时」是虚构设定，并非上述研究的结论。</p>
   </section>
 
-  <section>
-    <h2 class="sec serif" data-i18n="chartTitle">两张图看懂拉锯</h2>
-    <p class="sec-sub" data-i18n="chartSub">左边：开源模型发布时落后闭源前沿多少天——长期卡在 2 到 6 个月，没有被甩开，也没有追平。右边：今天买一百万输出 token 的价格——前沿很贵，但地板已经塌到几毛钱。</p>
-    <div class="two-col">
-      <div class="panel">
-        <h3 data-i18n="lagChartT">开源滞后（发布当天，单位：天）</h3>
-        <p class="note" data-i18n="lagChartN">Artificial Analysis Progress Index v1 同一标尺；Sebastian Raschka 2026-12-03 分析。</p>
-        <div class="bars" id="lagBars"></div>
-      </div>
-      <div class="panel">
-        <h3 data-i18n="priceChartT">输出价格（美元 / 百万 token）</h3>
-        <p class="note" data-i18n="priceChartN">对数刻度感受：条越长越贵。GPT-4 为 2023 年 3 月发布价，其余为 2026 年 12 月刊例价。</p>
-        <div class="bars" id="priceBars"></div>
-      </div>
+  <section class="wrap" id="compass" tabindex="-1">
+   <div class="kicker"><i></i><span data-en="03　/　Two questions about power">03　/　谁掌握选择权</span></div>
+   <h2 data-en="What if the service disappears?">如果明天，平台停服了呢？</h2>
+   <p class="lede" data-en="A tool may be cheap to use and costly to leave. Try four worlds by asking two questions: can most people afford it, and can they switch while keeping their work?">今天用得起，明天未必换得走。试着改变两个条件：多数人能否负担？平台涨价或停服时，能否带着工作成果换一家？</p>
+   <div class="atlas">
+    <div class="matrix" role="group" aria-label="选四种世界之一" data-label="Choose one of four worlds">
+     <span></span><span data-en="Hard to switch">难换平台</span><span data-en="Easy to switch">容易迁移</span>
+     <span data-en="Affordable">用得起</span><button data-world="0"></button><button data-world="1"></button>
+     <span data-en="Expensive">用不起</span><button data-world="2"></button><button data-world="3"></button>
     </div>
-  </section>
-
-  <section>
-    <h2 class="sec serif" data-i18n="tlTitle">最近，指针为什么动</h2>
-    <p class="sec-sub" data-i18n="tlSub">只记能改变指标的事件，不记发布会口号。</p>
-    <div class="timeline" id="timeline"></div>
-  </section>
-
-  <section>
-    <h2 class="sec serif" data-i18n="simTitle">自己拨一下指针</h2>
-    <p class="sec-sub" data-i18n="simIntro">拖动滑杆，看看世界要变成什么样，指针才会明显倒向一边。页面顶部的指针会跟着动。</p>
-    <div class="panel">
-      <div class="sim-grid">
-        <div class="sim-item">
-          <label for="inLag"><span data-i18n="simLag">开源滞后</span><output class="mono" id="outLag"></output></label>
-          <p class="hint" data-i18n="simLagH">最强开源权重落后闭源前沿的天数。今天约 107 天。</p>
-          <input type="range" id="inLag" min="0" max="240" step="1" value="107">
-        </div>
-        <div class="sim-item">
-          <label for="inPrice"><span data-i18n="simPrice">智力贬值速度</span><output class="mono" id="outPrice"></output></label>
-          <p class="hint" data-i18n="simPriceH">同等能力的价格每年便宜多少倍。近年约 10 倍/年。</p>
-          <input type="range" id="inPrice" min="1" max="50" step="1" value="10">
-        </div>
-        <div class="sim-item">
-          <label for="inConc"><span data-i18n="simConc">算力集中度</span><output class="mono" id="outConc"></output></label>
-          <p class="hint" data-i18n="simConcH">最大一家占 AI 加速器支出的份额。今天约八到九成。</p>
-          <input type="range" id="inConc" min="30" max="95" step="1" value="85">
-        </div>
-        <div class="sim-item">
-          <label for="inSub"><span data-i18n="simSub">顶级订阅月费</span><output class="mono" id="outSub"></output></label>
-          <p class="hint" data-i18n="simSubH">用上最强模型要付的最高档月费。今天 Pro 顶档 $500。</p>
-          <input type="range" id="inSub" min="20" max="1000" step="10" value="500">
-        </div>
+    <article id="world" aria-live="polite"></article>
+   </div>
+   <p class="small" data-en="These are possibilities, not a pin for the real world. Access and control alone cannot tell us who gets to leave work at ten.">这是四种假设，不给现实强行落点。即便知道谁能使用、谁能迁移，仍推不出谁能在十点带薪下班。</p>
+   <details id="archive">
+    <summary><span><b data-en="Revisit the five original signals">复看初版的五个信号</b><small data-en="17 Dec 2026  /  Archive, sources & sandbox">2026.12.17　/　档案、来源与模拟器</small></span><i class="plus"></i></summary>
+    <div class="archive-body">
+     <p data-en="This is a frozen set of editorial inputs, not a live feed. Live pricing and service pages were consulted on 17 Dec 2026. Some studies predate this edition.">这里保留初版的编辑参数，不是实时数据。动态价目与服务页查阅于 2026-12-17，部分研究早于本期快照。</p>
+     <div id="signals"></div>
+     <div class="sandbox">
+      <div>
+       <h3 data-en="Try the old dial">试拨初版的指针</h3>
+       <p data-en="Only the hypothetical dial moves. Neither the archive nor your shift changes.">只改变假设读数，不改档案，也不改你的排班。</p>
+       <div class="scale"><span data-en="Concentrated">少数掌控</span><span data-en="Widely available">广泛可及</span></div>
+       <div class="rail"><i id="needle"></i></div>
+       <div class="scores"><span><span data-en="Archive">档案值</span> <strong id="fixed"></strong></span><span><span data-en="What if">假设值</span> <strong id="hypothetical"></strong></span></div>
+       <button id="reset" class="link"><svg aria-hidden="true" class="ico"><use href="#i-rewind"/></svg><span data-en="Reset assumptions">还原假设</span></button>
       </div>
-      <div class="sim-foot">
-        <span class="sim-score mono" id="simScore">0</span>
-        <span class="sim-verdict" id="simVerdict"></span>
-        <button class="btn" id="btnReset" data-i18n="simReset">回到今日读数</button>
+      <div>
+       <div id="sliders"></div>
+       <div id="twins"><button id="slow" data-en="A · Flat prices">甲 · 价格不降</button><button id="fast" data-en="B · Faster cuts">乙 · 降价却集中</button></div>
+       <p data-en="Try A and B. Both round to zero. Which matters more: faster price cuts or a less dominant supplier?">试试甲和乙。四舍五入都是零。你更在意单价降得快，还是最大供应商占比低？</p>
       </div>
+     </div>
+     <details class="method">
+      <summary><span data-en="How the dial works & original edition">公式与初版存档</span><i class="plus"></i></summary>
+      <p data-en="Clamp each term to [−100, +100], then apply weights in order. Round only the total. A zero can mask opposing forces; this is an editorial exercise, not a probability or an index of freedom.">各项先截到 [−100, +100]，再按顺序加权，仅对总数四舍五入。零分可能只是正负项相抵。这是编辑设定，不代表概率或自由程度。</p>
+      <code>30% × clip(90 − L)<br>+ 25% × clip(85 × log₁₀(P))<br>+ 20% × clip(105 − 2.12 × C)<br>+ 15% × clip(20 − 45 × log₁₀(S / 20))<br>+ 10% × 55</code>
+      <a href="https://github.com/llkkk/which-way-is-ai-going/blob/3ddb293e3c3a8db43ad9f24257079bf0a6bc4ee2/index.html" target="_blank" rel="noreferrer"><span data-en="Original charts, events and source links">查看初版图表、事件和原始链接</span> ↗</a>
+     </details>
     </div>
+   </details>
+   <aside class="log">
+    <div><div class="kicker" data-en="Judgment log   /   01">判断簿　/　01</div><time datetime="2026-12-17">2026.12.17</time></div>
+    <div>
+     <h3 data-en="What would change our minds?">什么会让我们改口？</h3>
+     <p data-en="Our first edition treated open models catching up as the decisive test. We now want to test what it costs to walk away. That is a change of question, not new evidence of a trend.">初版把开源模型的追赶速度视作决定性的分水岭。现在，我们还想测离开一家平台的代价。这是改问法，不是发现了新趋势。</p>
+     <p data-en="At the next price change, try moving the same batch of translations, glossary and corrections to another service. Record the fee, hours spent setting up and errors after review. If several small shops switch easily without losing quality, the case for lock-in gets weaker.">下次平台调价，把同一批稿件、术语表和纠错记录迁到另一家，记下费用、迁移耗时和复核后的错误数。如果多家小店都能低成本迁走且质量不降，「被平台锁住」的判断就该减弱。</p>
+    </div>
+   </aside>
   </section>
-
-  <section class="essay">
-    <h2 class="sec serif" data-i18n="essayTitle">怎么读这个指针</h2>
-    <p data-i18n="essay1">两个方向其实同时在发生，只是发生在不同的层。表面上很赛博朋克：智力明码标价分了档，$20 的 Plus、$100、$200、$500 的 Pro，免费用户连最新模型都摸不到；造智力的芯片和数据中心，又攥在极少数公司手里。</p>
-    <p data-i18n="essay2">但底子在往丰裕走。开源模型只比顶级晚三个多月，昨天的旗舰能力今天几毛钱就能买到，免费的底线每年都在抬高。印刷术、互联网、智能手机都走过这条路：先贵，后便宜，最后变成人人都有。</p>
-    <p class="pull serif" data-i18n="essayPull">真正的分水岭只有一个：开源追赶的速度。滞后缩到几周，顶级智力就卖不出天价；滞后拉到一年以上，智力就会变成稀缺资源。</p>
-    <p data-i18n="essay3">还有一层数据管不着：AI 省下来的时间归谁。技术只决定蛋糕能做多大，怎么分由制度和人心决定。指针能告诉你智力在变便宜还是变稀缺，告诉不了你自由会不会跟着来——那部分，要靠人自己争取。</p>
-  </section>
-
-  <section>
-    <h2 class="sec serif" data-i18n="methodTitle">方法与来源</h2>
-    <ul class="method">
-      <li data-i18n="method1">方向分 = 五个指标的加权平均：开源滞后 30%、智力价格 25%、算力集中度 20%、订阅梯队 15%、免费底线 10%。</li>
-      <li data-i18n="method2">每个指标的分数由公开数字按固定规则换算（例如滞后 0 天 ≈ +90，190 天 ≈ −100），规则写在模拟器里，拖动滑杆即可复算。</li>
-      <li data-i18n="method3">这是 2026-12-17 的数据快照，不是实时行情；有大模型发布或价格大改时更新。厂商自报的跑分不进指标，只用独立测评与刊例价。</li>
-    </ul>
-    <ol class="sources">
-      <li><a href="https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html?utm_source=newsletter&amp;utm_medium=web&amp;utm_campaign=Ubuntu%20Security%20Digest" target="_blank" rel="noopener">Sebastian Raschka — How Far Behind Are Open-Weight Models?（2026-12-03）</a></li>
-      <li><a href="https://capitalandcompute.net/blog/cost-per-token-over-time/" target="_blank" rel="noopener">Capital &amp; Compute — Cost Per Token Over Time: The AI Price Collapse</a></li>
-      <li><a href="https://ai-magazine.com/gpt-6-3-astra-release-pricing-benchmarks/" target="_blank" rel="noopener">AI Magazine — GPT-6.3 Astra: Price, Benchmarks（2026-12-12 核对）</a></li>
-      <li><a href="https://thethreshold.media/blog/gpt-6-3-astra-price-usage-limits-whats-new-2026" target="_blank" rel="noopener">The Threshold — GPT-6.3 Astra: price, usage limits and what's new</a></li>
-      <li><a href="https://modelbrief.app/zh/deepseek-v4-1-flash/" target="_blank" rel="noopener">ModelBrief — DeepSeek V4.1 Flash 专题（1214 快照，2026-12-14）</a></li>
-      <li><a href="https://modelbrief.app/kimi-k3-1-pro/" target="_blank" rel="noopener">ModelBrief — Kimi K3.1 Pro: AA 47, Benchmarks, Price</a></li>
-      <li><a href="https://www.theteardown.co/nvidia" target="_blank" rel="noopener">The Teardown — NVIDIA（份额与资本开支为第三方估计，2026-06-02）</a></li>
-    </ol>
-  </section>
-
-  <footer>
-    <span data-i18n="footL">世界往哪走 · 一个观察 AI 时代方向的仪表盘</span>
-    <span class="mono">2026-12-17</span>
-  </footer>
-</div>
+ </div>
+</main>
+<footer class="wrap">
+ <p data-en="As machines grow smarter, do we grow freer?">当机器越来越聪明，人会越来越自由吗？</p>
+ <a href="https://github.com/llkkk/which-way-is-ai-going" target="_blank" rel="noreferrer">GitHub <svg aria-hidden="true" class="ico"><use href="#i-ext"/></svg></a>
+ <a href="#top" class="link"><span data-en="Back to top">回到顶部</span><svg aria-hidden="true" class="ico"><use href="#i-up"/></svg></a>
+</footer>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+ <button class="link" id="close" aria-label="关闭" data-label="Close"><svg aria-hidden="true" class="ico"><use href="#i-close"/></svg></button>
+ <h2 id="dialogTitle" data-en="Replay this day">复现这一天</h2>
+ <p id="shareHelp"></p>
+ <label for="code" data-en="Your replay">你的排班</label>
+ <input id="code" readonly>
+ <button class="gold" id="copy" data-en="Copy">复制</button>
+ <form id="loadForm">
+  <label for="incoming" data-en="Load a code or link">粘贴另一份排班码或链接</label>
+  <input id="incoming" maxlength="240" autocomplete="off" spellcheck="false">
+  <button class="link" type="submit" data-en="Open this day →">打开这一天 →</button>
+ </form>
+ <p role="status" id="copyStatus"></p>
+</dialog>
 
 <script>
-var I18N = {
-  zh: {
-    brand:"世界往哪走",
-    h1:"世界往哪走？",
-    heroSub:"AI 越强，智力越像一种可以买的资源。顶级模型先给有钱人，还是便宜模型把底线一路抬高？这个页面用五个真实指标，给这场拉锯一个指针。",
-    asofLabel:"数据快照", asofNote:"每个指标都附来源与日期，指针随指标更新而动",
-    cyberName:"赛博朋克", cyberDesc:"智力分三六九等，算力攥在少数人手里",
-    abundName:"丰裕 · 算力平权", abundDesc:"最好的模型人人用得起，时间归自己",
-    scoreCap:"方向分（−100 赛博朋克 … +100 丰裕）",
-    scaleNote:"指针由下方五个指标加权算出，权重与评分方法公开在页尾——这是一个编辑判断，不是物理量。",
-    tugCyberT:"往赛博朋克拉的力",
-    tugCyber1:"顶级模型只给付费档：免费与 Go 档用不到 GPT-6.3 Astra，Pro 顶档 $500/月，是 Plus 的 25 倍。",
-    tugCyber2:"算力高度集中：英伟达占 AI 加速器支出约八到九成，五大云厂商 2026 年资本开支约 $6,020 亿。",
-    tugCyber3:"开源权重再大也要集群才跑得动：Kimi K3.1 Pro 权重 1.56TB，普通人只能租算力用。",
-    tugAbundT:"往丰裕拉的力",
-    tugAbund1:"开源只落后三个多月：最强的开源权重离闭源前沿约 107 天（12 月 3 日实测 93 天，此后每天加一），发布当天只有 64 天。",
-    tugAbund2:"智力在贬值：GPT-4 级别的输出价格从 $60 跌到约 $0.40/百万 token，约 150 倍。",
-    tugAbund3:"底线免费：DeepSeek V4.1 Flash 权重 MIT 开源，App 免费，API 闲时输入 $0.15/百万。",
-    indTitle:"五个指标",
-    indSub:"每个指标回答一个问题，并给出 −100 到 +100 的方向分。分数是编辑评分，原始数字和来源都在卡片上，你可以自己复算、自己不同意。",
-    chartTitle:"两张图看懂拉锯",
-    chartSub:"左边：开源模型发布时落后闭源前沿多少天——长期卡在 2 到 6 个月，没有被甩开，也没有追平。右边：今天买一百万输出 token 的价格——前沿很贵，但地板已经塌到几毛钱。",
-    lagChartT:"开源滞后（发布当天，单位：天）",
-    lagChartN:"Artificial Analysis Progress Index v1 同一标尺；Sebastian Raschka 2026-12-03 分析。",
-    priceChartT:"输出价格（美元 / 百万 token）",
-    priceChartN:"条长按对数缩放：前沿很贵，地板已经塌到几毛钱。GPT-4 为 2023 年 3 月发布价，其余为 2026 年 12 月刊例价。",
-    tlTitle:"最近，指针为什么动",
-    tlSub:"只记能改变指标的事件，不记发布会口号。",
-    simTitle:"自己拨一下指针",
-    simIntro:"拖动滑杆，看看世界要变成什么样，指针才会明显倒向一边。页面顶部的指针会跟着动。",
-    simLag:"开源滞后", simLagH:"最强开源权重落后闭源前沿的天数。今天约 107 天。",
-    simPrice:"智力贬值速度", simPriceH:"同等能力的价格每年便宜多少倍。近年约 10 倍/年。",
-    simConc:"算力集中度", simConcH:"最大一家占 AI 加速器支出的份额。今天约八到九成。",
-    simSub:"顶级订阅月费", simSubH:"用上最强模型要付的最高档月费。今天 Pro 顶档 $500。",
-    simReset:"回到今日读数",
-    essayTitle:"怎么读这个指针",
-    essay1:"两个方向其实同时在发生，只是发生在不同的层。表面上很赛博朋克：智力明码标价分了档，$20 的 Plus、$100、$200、$500 的 Pro，免费用户连最新模型都摸不到；造智力的芯片和数据中心，又攥在极少数公司手里。",
-    essay2:"但底子在往丰裕走。开源模型只比顶级晚三个多月，昨天的旗舰能力今天几毛钱就能买到，免费的底线每年都在抬高。印刷术、互联网、智能手机都走过这条路：先贵，后便宜，最后变成人人都有。",
-    essayPull:"真正的分水岭只有一个：开源追赶的速度。滞后缩到几周，顶级智力就卖不出天价；滞后拉到一年以上，智力就会变成稀缺资源。",
-    essay3:"还有一层数据管不着：AI 省下来的时间归谁。技术只决定蛋糕能做多大，怎么分由制度和人心决定。指针能告诉你智力在变便宜还是变稀缺，告诉不了你自由会不会跟着来——那部分，要靠人自己争取。",
-    methodTitle:"方法与来源",
-    method1:"方向分 = 五个指标的加权平均：开源滞后 30%、智力价格 25%、算力集中度 20%、订阅梯队 15%、免费底线 10%。",
-    method2:"每个指标的分数由公开数字按固定规则换算（例如滞后 0 天 ≈ +90，190 天 ≈ −100），规则写在模拟器里，拖动滑杆即可复算。",
-    method3:"这是 2026-12-17 的数据快照，不是实时行情；有大模型发布或价格大改时更新。厂商自报的跑分不进指标，只用独立测评与刊例价。",
-    footL:"世界往哪走 · 一个观察 AI 时代方向的仪表盘",
-    dayUnit:" 天", perYear:" 倍/年",
-    verdicts:[
-      "指针明显倒向赛博朋克：智力成了稀缺资源，谁有钱谁先用，差距在拉开。",
-      "偏向赛博朋克：顶级智力的门槛在抬高，便宜模型的追赶开始吃力。",
-      "正处在拉锯的正中：表面分三六九等，底子在往人人用得起走，两股力暂时抵消。开源追赶的速度，是接下来最值得盯的数字——它每天都在变。",
-      "偏向丰裕：便宜智力在快速抬高底线，顶级模型卖不出天价了。",
-      "明显倒向丰裕：最好的智力接近人人可用，算力平权正在发生。"
-    ],
-    verdictsSim:[
-      "这个世界很赛博朋克：智力是稀缺资源，差距只会拉大。",
-      "这个世界偏赛博朋克：门槛在抬高，追赶在吃力。",
-      "这个世界还在拉锯：表面分档，底子往丰裕走。",
-      "这个世界偏丰裕：底线抬得比门槛快。",
-      "这个世界很丰裕：顶级智力人人用得起。"
-    ]
+'use strict';
+// One already-completed, full-price paid hour + seven slots, 10:00 to 17:00.
+// 0 paid time off, 1 standard job, 2 reduced-rate job, 3 unpaid cut.
+const VALID_DAY = /^[0-3]{7}$/;
+
+function summarize(day) {
+  if (typeof day !== 'string' || !VALID_DAY.test(day)) throw new RangeError('Invalid schedule');
+  const count = [0, 0, 0, 0];
+  let longest = 0, run = 0;
+  for (const slot of day) {
+    count[slot]++;
+    run = slot === '0' ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  const [rest, extra, cheap, cut] = count;
+  const regular = 1 + extra;
+  return { work: regular + cheap, paid: 8 - cut, regular, cheap, rest, cut, longest };
+}
+
+// The rush request arrives before the shift. Everything can still be rearranged.
+function targets(day, deal = 0) {
+  const s = summarize(day);
+  const regular = deal === 0 || deal === 2 ? 4 : 5;
+  const cheap = deal === 3 ? 1 : 2;
+  const atShow = day.slice(4, 6) === '00';
+  return [
+    { key: 'pay', value: s.paid, goal: 8 },
+    { key: 'full', value: s.regular, goal: regular },
+    { key: 'low', value: s.cheap, goal: cheap },
+    { key: 'play', value: +atShow, goal: deal === 4 ? 0 : 1 }
+  ];
+}
+
+// Archive: preserve the original transformation, clipping each component first.
+// These are input defaults from the first edition, not current measurements.
+const DEFAULTS = Object.freeze([107, 10, 85, 500]);
+const LIMITS = [[0, 240, 1], [1, 50, 1], [30, 95, 1], [20, 1000, 10]];
+const WEIGHTS = [0.30, 0.25, 0.20, 0.15, 0.10];
+function archiveScore([lag, price, share, tier]) {
+  const raw = [90 - lag, 85 * Math.log10(price), 105 - 2.12 * share, 20 - 45 * Math.log10(tier / 20), 55];
+  const scores = raw.map(n => Math.max(-100, Math.min(100, n)));
+  return scores.reduce((sum, n, i) => sum + WEIGHTS[i] * n, 0);
+}
+
+// Publication or revision dates. No study is an input to the fictional shop.
+const EVIDENCE = [
+  {
+    date: '2025-02-04',
+    source: 'Brynjolfsson, Li & Raymond · QJE',
+    url: 'https://academic.oup.com/qje/article/140/2/889/7990658',
+    zh: {
+      question: '一小时能多做多少？',
+      finding: '一项跟踪 5,172 名客服人员的研究发现，有 AI 辅助时，他们每小时平均多解决了 15% 的问题。',
+      limit: '研究数的是解决了多少问题。光看这个数，你猜不出他们几点下班。'
+    },
+    en: {
+      question: 'How much more fits in an hour?',
+      finding: 'In a study of 5,172 support agents, access to AI helped them resolve 15% more issues per hour on average.',
+      limit: 'That count tells us how much got done. It can’t tell us when anyone went home.'
+    }
   },
-  en: {
-    brand:"世界往哪走",
-    h1:"Which way is the world going?",
-    heroSub:"The stronger AI gets, the more intelligence looks like something you buy. Does the best model go to those who can pay, or do cheap models keep raising the floor for everyone? Five real indicators, one needle.",
-    asofLabel:"Data snapshot", asofNote:"every indicator carries its source and date; the needle moves when they do",
-    cyberName:"Cyberpunk", cyberDesc:"Intelligence in tiers, compute held by a few",
-    abundName:"Abundance · Compute for all", abundDesc:"The best models within everyone's reach, time your own",
-    scoreCap:"Direction score (−100 cyberpunk … +100 abundance)",
-    scaleNote:"The needle is a weighted average of the five indicators below, weights and scoring published at the foot of the page — an editorial judgment, not a physical quantity.",
-    tugCyberT:"Forces pulling toward cyberpunk",
-    tugCyber1:"The frontier is paywalled: Free and Go plans can't use GPT-6.3 Astra; top Pro is $500/month, 25× Plus.",
-    tugCyber2:"Compute is concentrated: Nvidia takes roughly 80–90% of AI accelerator spend; the top five hyperscalers' 2026 capex is about $602B.",
-    tugCyber3:"Open weights still need a cluster: Kimi K3.1 Pro's weights are 1.56TB — ordinary people can only rent the compute.",
-    tugAbundT:"Forces pulling toward abundance",
-    tugAbund1:"Open models trail by only ~3.5 months: the best open weights sit about 107 days behind the closed frontier (93 measured on Dec 3, plus one per day since), 64 days on release day.",
-    tugAbund2:"Intelligence is deflating: GPT-4-class output fell from $60 to about $0.40 per million tokens, roughly 150×.",
-    tugAbund3:"The floor is free: DeepSeek V4.1 Flash is MIT-licensed, its app is free, off-peak API input is $0.15 per million.",
-    indTitle:"Five indicators",
-    indSub:"Each indicator answers one question and scores −100 to +100. The scores are editorial; the raw numbers and sources are on every card, so you can recompute — and disagree.",
-    chartTitle:"The tug-of-war in two charts",
-    chartSub:"Left: how many days behind the closed frontier open models were on release day — stuck between 2 and 6 months for years, neither dropped nor caught up. Right: what a million output tokens cost today — the frontier is pricey, the floor has collapsed to cents.",
-    lagChartT:"Open-weight lag at release (days)",
-    lagChartN:"One common scale, Artificial Analysis Progress Index v1; Sebastian Raschka, 2026-12-03.",
-    priceChartT:"Output price (USD per million tokens)",
-    priceChartN:"Bar lengths are log-scaled. GPT-4 at its March 2023 launch price; the rest are December 2026 list prices.",
-    tlTitle:"Why the needle moved lately",
-    tlSub:"Only events that change an indicator — no launch-day slogans.",
-    simTitle:"Move the needle yourself",
-    simIntro:"Drag the sliders and see what the world would have to look like for the needle to tip decisively. The gauge at the top follows.",
-    simLag:"Open-weight lag", simLagH:"Days the best open weights trail the closed frontier. About 107 today.",
-    simPrice:"Intelligence deflation", simPriceH:"How many times cheaper equal capability gets each year. About 10× lately.",
-    simConc:"Compute concentration", simConcH:"The largest player's share of AI accelerator spend. About 80–90% today.",
-    simSub:"Top subscription price", simSubH:"The highest monthly tier for the strongest model. Pro tops out at $500 today.",
-    simReset:"Back to today's reading",
-    essayTitle:"How to read this needle",
-    essay1:"Both directions are happening at once, on different layers. The surface looks cyberpunk: intelligence is priced in tiers — $20 Plus, $100, $200, $500 Pro — free users can't touch the newest model, and the chips and data centers that make intelligence sit in very few hands.",
-    essay2:"But the foundation is moving toward abundance. Open models arrive only about three and a half months behind the frontier, yesterday's flagship capability costs cents today, and the free floor rises every year. Printing, the internet and smartphones all walked this road: expensive first, then cheap, then everyone's.",
-    essayPull:"There is one real watershed: how fast open models catch up. Shrink the lag to weeks and frontier intelligence can't command a fortune; stretch it past a year and intelligence becomes a scarce resource.",
-    essay3:"One layer no data can settle: who gets the time AI saves. Technology decides how big the cake can be; institutions and people decide how it is shared. The needle can tell you whether intelligence is getting cheaper or scarcer — it cannot tell you whether freedom follows. That part people have to win themselves.",
-    methodTitle:"Method & sources",
-    method1:"Direction score = weighted average of five indicators: open lag 30%, price of intelligence 25%, compute concentration 20%, subscription ladder 15%, free floor 10%.",
-    method2:"Each score is converted from public numbers by a fixed rule (e.g. 0 days of lag ≈ +90, 190 days ≈ −100); the rules live in the simulator — drag a slider to recompute.",
-    method3:"This is a 2026-12-17 snapshot, not a live feed; it updates when a major model ships or prices move. Vendor-reported benchmarks don't enter the indicators — only independent evaluations and list prices.",
-    footL:"Which Way Is AI Going · a dashboard for the direction of the AI age",
-    dayUnit:" days", perYear:"×/yr",
-    verdicts:[
-      "The needle tips clearly cyberpunk: intelligence is a scarce resource, money buys it first, and the gap is widening.",
-      "Leaning cyberpunk: the bar for frontier intelligence is rising and cheap models are struggling to keep up.",
-      "Dead center of a tug-of-war: tiered on the surface, drifting toward everyone-can-afford-it underneath, the two forces cancelling for now. The open-model catch-up speed is the number to watch — it moves every day.",
-      "Leaning toward abundance: cheap intelligence is raising the floor faster than the frontier can raise the bar.",
-      "Clearly toward abundance: the best intelligence is within nearly everyone's reach — compute equality is happening."
-    ],
-    verdictsSim:[
-      "This world is deeply cyberpunk: intelligence is scarce and the gap only widens.",
-      "This world leans cyberpunk: the bar rises, the chase gets harder.",
-      "This world is still a tug-of-war: tiered on top, drifting toward abundance underneath.",
-      "This world leans abundant: the floor rises faster than the bar.",
-      "This world is abundant: frontier intelligence is within everyone's reach."
-    ]
+  {
+    date: '2025-11',
+    source: 'Dillon et al. · NBER WP 33795 (PDF)',
+    url: 'https://www.nber.org/system/files/working_papers/w33795/w33795.pdf',
+    zh: {
+      question: '下班后，能少忙一会儿吗？',
+      finding: '一项覆盖 66 家公司的随机实验中，获配 Copilot 的人每周少用约 1.4 小时 Outlook。常规工时外，办公软件使用时间每周少了约 15 分钟。',
+      limit: '两项记录有重叠，不能相加。关掉软件后，那段时间谁说了算？'
+    },
+    en: {
+      question: 'Did work spill less into evenings?',
+      finding: 'In a trial across 66 firms, staff randomly given Copilot spent about 1.4 fewer hours a week in Outlook and 15 fewer minutes in work apps outside regular hours.',
+      limit: 'The measures overlap. Don’t add them. Once the apps closed, who got to decide what came next?'
+    }
+  },
+  {
+    date: '2026-03',
+    source: 'Humlum & Vestergaard · NBER WP 33777 (PDF)',
+    url: 'https://www.nber.org/system/files/working_papers/w33777/w33777.pdf',
+    zh: {
+      question: '工资单上看得出来吗？',
+      finding: '丹麦一项研究覆盖 11 种职业。ChatGPT 推出两年后，研究者没有发现使用聊天机器人对平均收入或登记工时有明显影响。',
+      limit: '有人多了核查 AI 输出的工作。工资单看不出的变化，还有哪些？'
+    },
+    en: {
+      question: 'Would it show up on a payslip?',
+      finding: 'Across 11 occupations in Denmark, researchers found no clear average effect of chatbot use on pay or recorded hours two years after ChatGPT launched.',
+      limit: 'Some workers took on new tasks, like checking AI output. What else might a payslip miss?'
+    }
   }
-};
-
-var CARDS = [
-  { score:-17, weight:"30%",
-    zh:{k:"指标一 · 开源滞后", t:"开源模型落后顶级多少天？", big:"107", unit:" 天", chip:"拉锯", chipCls:"mid",
-      p:"12 月 3 日实测：最强的开源权重 Kimi K3.1 Pro（337 分）达到的水平，闭源模型 93 天前就已达到；此后没有更强的开源权重被独立测评收录，滞后每天自动加一，到 12 月 17 日约为 107 天。它 11 月 4 日发布当天，滞后只有 64 天。两年来各家旗舰开源的滞后一直卡在 2 到 6 个月——没被甩开，也没追平。这个数字越小，顶级智力越卖不出天价。",
-      src:"来源：Raschka 基于 Artificial Analysis Progress Index v1 的分析，2026-12-03"},
-    en:{k:"Indicator 1 · Open lag", t:"How far behind are open models?", big:"107", unit:" days", chip:"Tug-of-war", chipCls:"mid",
-      p:"Measured Dec 3: the best open weights, Kimi K3.1 Pro (337), matched a level closed models had reached 93 days earlier. No stronger open weights have entered independent evaluations since, so the lag grows a day per day — about 107 days by Dec 17. On its Nov 4 release day it was just 64 days. Flagship open releases have sat 2–6 months behind for two years — never dropped, never caught up. The smaller this number, the less a fortune frontier intelligence can command.",
-      src:"Source: Raschka's analysis on Artificial Analysis Progress Index v1, 2026-12-03"} },
-  { score:85, weight:"25%",
-    zh:{k:"指标二 · 智力价格", t:"昨天的旗舰，今天多少钱？", big:"150×", unit:" 更便宜", chip:"强力拉向丰裕", chipCls:"abund",
-      p:"2023 年 GPT-4 的输出价是 $60/百万 token；今天买到同等能力只要约 $0.40。同等能力的价格大致以每年约 10 倍的速度下跌。前沿本身依然贵（GPT-6.3 Astra 输出 $40），但「够用的智力」已经塌到几毛钱——这是丰裕一侧最硬的证据。",
-      src:"来源：Capital & Compute 价格史汇总；a16z LLMflation；Epoch AI（2025-03）"},
-    en:{k:"Indicator 2 · Price of intelligence", t:"What does yesterday's flagship cost today?", big:"150×", unit:" cheaper", chip:"Strong pull to abundance", chipCls:"abund",
-      p:"GPT-4's output cost $60 per million tokens in 2023; the same capability costs about $0.40 today. Equal capability gets roughly 10× cheaper per year. The frontier itself stays pricey (GPT-6.3 Astra output: $40), but good-enough intelligence has collapsed to cents — the hardest evidence on the abundance side.",
-      src:"Sources: Capital & Compute price history; a16z LLMflation; Epoch AI (2025-03)"} },
-  { score:-75, weight:"20%",
-    zh:{k:"指标三 · 算力集中度", t:"造智力的机器在谁手里？", big:"80–90%", unit:" 一家独占", chip:"强力拉向赛博朋克", chipCls:"cyber",
-      p:"英伟达占 AI 加速器支出的约八到九成（第三方估计，口径不一）；五大云厂商 2026 年资本开支合计约 $6,020 亿，其中约四分之三投向 AI。模型可以开源，跑模型的芯片和电站不能——这是赛博朋克一侧最硬的证据。",
-      src:"来源：The Teardown 汇总的第三方估计，2026-06-02（份额为估计值）"},
-    en:{k:"Indicator 3 · Compute concentration", t:"Who owns the machines that make intelligence?", big:"80–90%", unit:" one company", chip:"Strong pull to cyberpunk", chipCls:"cyber",
-      p:"Nvidia takes roughly 80–90% of AI accelerator spend (third-party estimates vary by definition); the top five hyperscalers' 2026 capex totals about $602B, around three-quarters of it AI-directed. Models can be open-sourced; the chips and power plants that run them cannot — the hardest evidence on the cyberpunk side.",
-      src:"Source: third-party estimates compiled by The Teardown, 2026-06-02 (shares are estimates)"} },
-  { score:-43, weight:"15%",
-    zh:{k:"指标四 · 订阅梯队", t:"用上最强模型，要付多少？", big:"$20→$500", unit:" /月", chip:"拉向赛博朋克", chipCls:"cyber",
-      p:"GPT-6.3 Astra 12 月 11 日发布，免费与 Go 档用不到，Plus $20/月起，Pro 分 $100、$200、$500 三档——顶档是 Plus 的 25 倍。好消息是 Plus 就能用上前沿、且用量变为上一代的 3 倍；坏消息是「智力分档收费」已经成了明码标价的制度。",
-      src:"来源：AI Magazine / The Threshold 对 OpenAI 刊例的核对，2026-12-11/12"},
-    en:{k:"Indicator 4 · Subscription ladder", t:"What does the strongest model cost you?", big:"$20→$500", unit:" /mo", chip:"Pulls cyberpunk", chipCls:"cyber",
-      p:"GPT-6.3 Astra shipped Dec 11: unavailable on Free and Go, from $20/month on Plus, with Pro at $100, $200 and $500 — the top rung is 25× Plus. The good news: Plus already reaches the frontier, with 3× the previous generation's allowance. The bad news: tiered intelligence is now a published price list.",
-      src:"Sources: AI Magazine / The Threshold checks of OpenAI list prices, 2026-12-11/12"} },
-  { score:55, weight:"10%",
-    zh:{k:"指标五 · 免费底线", t:"一分钱不花，能用到什么？", big:"$0", unit:" 起步", chip:"拉向丰裕", chipCls:"abund",
-      p:"DeepSeek V4.1 Flash（12 月 14 日 1214 快照）权重以 MIT 许可开源，App 免费对话，API 闲时输入 $0.15、输出 $0.60/百万 token——输出价只有 GPT-6.3 Astra 的约六十七分之一。底线不只是免费，而且每年都在变强。",
-      src:"来源：ModelBrief 对 DeepSeek 官方价目与模型卡的核对，2026-12-14/15"},
-    en:{k:"Indicator 5 · The free floor", t:"What do you get for zero money?", big:"$0", unit:" to start", chip:"Pulls to abundance", chipCls:"abund",
-      p:"DeepSeek V4.1 Flash (the Dec 14 '1214' snapshot) ships MIT-licensed weights, a free app, and off-peak API prices of $0.15 input / $0.60 output per million tokens — output at roughly one sixty-seventh of GPT-6.3 Astra's price. The floor is not just free; it gets stronger every year.",
-      src:"Source: ModelBrief check of DeepSeek's official pricing and model card, 2026-12-14/15"} }
 ];
 
-var LAG_BARS = [
-  {name:{zh:"Llama 3.1 405B（2024-07）",en:"Llama 3.1 405B (2024-07)"}, v:71},
-  {name:{zh:"DeepSeek-R1（2025-01）",en:"DeepSeek-R1 (2025-01)"}, v:130},
-  {name:{zh:"Kimi K3（2026-07）",en:"Kimi K3 (2026-07)"}, v:95},
-  {name:{zh:"Kimi K3.1 Pro（2026-11）",en:"Kimi K3.1 Pro (2026-11)"}, v:64, cls:"teal"},
-  {name:{zh:"Amazon Ergo · 美国开源（2026-12）",en:"Amazon Ergo · US open (2026-12)"}, v:175, cls:"rose"}
+// Copy is paired Chinese / English. Only the simulation below reads the schedule.
+const RULES = [
+  [['带薪留白', 'Paid time off'], ['不工作，照领薪', 'Free hour, full pay'], ['带薪休息','Paid break']],
+  [['原价加单', 'More orders'], ['再译一份原价稿', 'One full-price job'], ['原价稿','Full price']],
+  [['平价名额', 'Lower prices'], ['再译一份打折稿', 'One discounted job'], ['平价稿','Discounted']],
+  [['无薪削班', 'Cut the shift'], ['不工作，也没薪水', 'No work or wages'], ['无薪空档','Unpaid']]
 ];
-var PRICE_BARS = [
-  {name:{zh:"GPT-4（2023 发布价）",en:"GPT-4 (2023 launch)"}, v:60, label:"$60", cls:"rose"},
-  {name:{zh:"GPT-6.3 Astra（前沿）",en:"GPT-6.3 Astra (frontier)"}, v:40, label:"$40"},
-  {name:{zh:"Kimi K3.1 Pro（开源权重）",en:"Kimi K3.1 Pro (open weights)"}, v:10, label:"$10", cls:"teal"},
-  {name:{zh:"DeepSeek V4.1 Flash（峰时）",en:"DeepSeek V4.1 Flash (peak)"}, v:1.2, label:"$1.20", cls:"teal"},
-  {name:{zh:"GPT-4 级能力（今天地板价）",en:"GPT-4-class capability (today's floor)"}, v:0.4, label:"~$0.40", cls:"teal"}
+const ROLES = [['译者','Translator'], ['顾客','Customer'], ['店主','Owner']];
+const JOURNAL = [
+  [
+    ['十点，我合上电脑。第一次能去校门口等女儿，而不是让她等我。','I closed the laptop at ten. For once I’ll be the one waiting at the school gate, not my daughter.'],
+    ['十点，屏幕弹出第二份稿。五点，我交完第八份，赶上了昨天那班车。','At ten, a second file appeared. At five, I filed the eighth and caught the same train as yesterday.'],
+    ['最后一封是位老人写给孙子的信。今天我一刻没早走，但老先生终于付得起翻译费了。','The last letter was from a grandfather. I didn’t leave any earlier, but this time he could afford the translation.'],
+    ['十点，我也合上了电脑。下午得去找一份能补上这七小时工钱的活。','I closed the laptop at ten, too. I’ll spend the afternoon looking for work to make up the missing pay.']
+  ],
+  [
+    ['店里十点就交了第一份。轮到我的那封信，还是要等到明天。','The first job was ready at ten. My letter still has to wait until tomorrow.'],
+    ['排到第八号，居然当天就能取。只是改了八个字，还是按整份收钱。','Number eight in line and I can collect today. They still charge the full rate for eight words of changes.'],
+    ['这封家书在抽屉里放了两年。今天第一次，我没有在问完价后转身离开。','The letter sat in my drawer for two years. Today, for the first time, I stayed after hearing the price.'],
+    ['窗台上的取件牌没变，营业时间却改成了一个小时。我请不到那一小时的假。','The sign still says “collection.” Now the shop opens for just one hour, the hour I can’t get off work.']
+  ],
+  [
+    ['今天照发全天的薪水。下次换工具，大家还愿意告诉我自己省了多少时间吗？','I paid a full day’s wages. Next time we change tools, will people still tell me how much time they saved?'],
+    ['今天交了八份。明天招新人，我还能把「一天一份」写进合同吗？','Eight jobs out the door. When I hire again, can I still put “one job a day” in the contract?'],
+    ['我把七个名额留给付不起原价的人。明天要是平台涨价，先撤掉哪个名额？','I kept seven places for people who can’t afford the full rate. If the platform raises its fee, which goes first?'],
+    ['工资单上只剩一小时。下个月急单来时，谁还愿意替我留出整天？','I’m paying for one hour. When a rush order comes next month, who will still keep a whole day free for me?']
+  ]
 ];
-
-var TIMELINE = [
-  {cls:"abund", date:"2026-11-04",
-   zh:{t:"Kimi K3.1 Pro 权重公开", p:"当时最强的开源权重，发布当天只落后闭源前沿 64 天——两年来的最小滞后。API $2/$10 每百万 token，权重免费下载（1.56TB，需集群）。"},
-   en:{t:"Kimi K3.1 Pro weights go public", p:"The strongest open weights of the moment, just 64 days behind the closed frontier on release day — the smallest lag in two years. API $2/$10 per million tokens; weights free to download (1.56TB, cluster required)."}},
-  {cls:"cyber", date:"2026-12-01",
-   zh:{t:"Amazon Ergo 开源，美国开源仍慢半拍", p:"美国最强开源权重发布当天滞后 175 天，约六个月——和中国开源领跑者之间也差着约三个月。开源不是铁板一块。"},
-   en:{t:"Amazon Ergo opens; US open weights still trail", p:"The best US open weights launched 175 days behind, about six months — and roughly three months behind China's open leader. 'Open' is not one bloc."}},
-  {cls:"", date:"2026-12-03",
-   zh:{t:"滞后被量出来：93 天", p:"Raschka 用同一标尺算清：开源领跑者离前沿 93 天，且只要没有新开源发布，这个数字每天自动加一。指针的核心指标有了可复算的口径。"},
-   en:{t:"The lag gets measured: 93 days", p:"Raschka put it on one scale: the open leader sits 93 days behind the frontier, and the number grows by one every day no better open model ships. The needle's core indicator now has a reproducible definition."}},
-  {cls:"cyber", date:"2026-12-11",
-   zh:{t:"GPT-6.3 Astra 发布，免费档无缘", p:"新旗舰 API $8/$40 每百万 token，Plus 起可用、用量变 3 倍，Pro 顶档仍是 $500/月，免费与 Go 档用不到。前沿继续抬高，门票继续分档。"},
-   en:{t:"GPT-6.3 Astra ships; free tiers left out", p:"The new flagship: API $8/$40 per million tokens, available from Plus with 3× the allowance, Pro still topping out at $500/month, nothing for Free or Go. The frontier rises; the ticket stays tiered."}},
-  {cls:"abund", date:"2026-12-14",
-   zh:{t:"DeepSeek V4.1 Flash 更新到 1214 快照", p:"强化自主操作电脑，价格不变：峰时输入 $0.30、输出 $1.20，闲时半价，权重 MIT 开源。地板又抬高了一格，价格一分没涨。"},
-   en:{t:"DeepSeek V4.1 Flash updates to the 1214 snapshot", p:"Stronger autonomous computer use, same price: $0.30 input / $1.20 output at peak, half off-peak, MIT-licensed weights. The floor rises another notch; the price doesn't move."}}
+const QUESTIONS = [
+  ['带薪早退是写进合同的权利，还是今天破例的奖励？','Is paid time off a right in the contract, or a one-day favor?'],
+  ['今天的效率，明天会变成最低要求吗？','Will today’s efficiency become tomorrow’s minimum quota?'],
+  ['更多人用得起服务，提供服务的人也更自由了吗？','If more people can afford the service, is the person providing it freer?'],
+  ['同样是十点下班。你会把这两种空闲都叫作自由吗？','Both shifts end at ten. Would you call both kinds of time off freedom?']
 ];
-
-var lang = "zh";
-var DEFAULTS = { lag:107, price:10, conc:85, sub:500 };
-var FLOOR_SCORE = 55;
-
-function clamp(v){ return Math.max(-100, Math.min(100, v)); }
-function computeScore(s){
-  var lagScore   = clamp(90 - s.lag);
-  var priceScore = clamp(85 * Math.log10(Math.max(1, s.price)));
-  var concScore  = clamp(105 - 2.12 * s.conc);
-  var subScore   = clamp(20 - 45 * Math.log10(s.sub / 20));
-  return 0.30*lagScore + 0.25*priceScore + 0.20*concScore + 0.15*subScore + 0.10*FLOOR_SCORE;
-}
-function verdictIdx(score){
-  if (score < -40) return 0;
-  if (score < -10) return 1;
-  if (score <= 10) return 2;
-  if (score <= 40) return 3;
-  return 4;
-}
-function fmtScore(score){
-  var r = Math.round(score);
-  return (r > 0 ? "+" : "") + r;
-}
-function setNeedle(score){
-  var deg = score / 100 * 82;
-  document.getElementById("needle").style.transform = "rotate(" + deg + "deg)";
-  document.getElementById("scoreNum").textContent = fmtScore(score);
-}
-
-function renderCards(){
-  var html = "";
-  CARDS.forEach(function(c){
-    var d = c[lang];
-    var left = (c.score + 100) / 2;
-    html += '<article class="card">'
-      + '<div class="kicker">' + d.k + ' · ' + c.weight + '</div>'
-      + '<h3>' + d.t + '</h3>'
-      + '<div class="big mono">' + d.big + '<small>' + d.unit + '</small></div>'
-      + '<div><span class="chip ' + d.chipCls + '">' + d.chip + ' · ' + fmtScore(c.score) + '</span></div>'
-      + '<p>' + d.p + '</p>'
-      + '<div class="meter"><div class="track"><div class="dot" style="left:' + left + '%"></div></div>'
-      + '<div class="ends"><span>−100</span><span>0</span><span>+100</span></div></div>'
-      + '<div class="src">' + d.src + '</div>'
-      + '</article>';
-  });
-  document.getElementById("cards").innerHTML = html;
-}
-function renderBars(){
-  var maxLag = 190, html = "";
-  LAG_BARS.forEach(function(b){
-    html += '<div class="bar-row"><div class="name">' + b.name[lang] + '</div>'
-      + '<div class="bar-track"><div class="bar-fill ' + (b.cls||"") + '" style="width:' + (b.v/maxLag*100) + '%"></div></div>'
-      + '<div class="val mono">' + b.v + I18N[lang].dayUnit + '</div></div>';
-  });
-  document.getElementById("lagBars").innerHTML = html;
-  html = "";
-  PRICE_BARS.forEach(function(b){
-    var w = (Math.log10(b.v) + 1) / (Math.log10(60) + 1) * 100;
-    html += '<div class="bar-row"><div class="name">' + b.name[lang] + '</div>'
-      + '<div class="bar-track"><div class="bar-fill ' + (b.cls||"") + '" style="width:' + Math.max(4,w) + '%"></div></div>'
-      + '<div class="val mono">' + b.label + '</div></div>';
-  });
-  document.getElementById("priceBars").innerHTML = html;
-}
-function renderTimeline(){
-  var html = "";
-  TIMELINE.forEach(function(t){
-    var d = t[lang];
-    html += '<div class="tl-item ' + t.cls + '"><div class="tl-date mono">' + t.date + '</div>'
-      + '<h4>' + d.t + '</h4><p>' + d.p + '</p></div>';
-  });
-  document.getElementById("timeline").innerHTML = html;
-}
-
-function currentSliders(){
-  return {
-    lag: +document.getElementById("inLag").value,
-    price: +document.getElementById("inPrice").value,
-    conc: +document.getElementById("inConc").value,
-    sub: +document.getElementById("inSub").value
-  };
-}
-function isDefault(s){
-  return s.lag===DEFAULTS.lag && s.price===DEFAULTS.price && s.conc===DEFAULTS.conc && s.sub===DEFAULTS.sub;
-}
-function refresh(){
-  var s = currentSliders();
-  var score = computeScore(s);
-  setNeedle(score);
-  document.getElementById("outLag").textContent = s.lag + I18N[lang].dayUnit;
-  document.getElementById("outPrice").textContent = s.price + I18N[lang].perYear;
-  document.getElementById("outConc").textContent = s.conc + "%";
-  document.getElementById("outSub").textContent = "$" + s.sub;
-  document.getElementById("simScore").textContent = fmtScore(score);
-  document.getElementById("verdict").textContent = I18N[lang].verdicts[verdictIdx(score)];
-  document.getElementById("simVerdict").textContent = isDefault(s)
-    ? I18N[lang].verdicts[verdictIdx(score)]
-    : I18N[lang].verdictsSim[verdictIdx(score)];
-}
-
-function applyLang(next){
-  lang = next;
-  document.documentElement.lang = (lang === "zh") ? "zh-CN" : "en";
-  document.getElementById("btn-zh").setAttribute("aria-pressed", lang==="zh" ? "true" : "false");
-  document.getElementById("btn-en").setAttribute("aria-pressed", lang==="en" ? "true" : "false");
-  var nodes = document.querySelectorAll("[data-i18n]");
-  for (var i=0;i<nodes.length;i++){
-    var key = nodes[i].getAttribute("data-i18n");
-    if (I18N[lang][key]) nodes[i].textContent = I18N[lang][key];
+const DEALS = [
+  ['跟学校改交期','Ask the school to wait'],
+  ['少留一个平价名额','Drop one discount'],
+  ['不再保留整场演出','Give up the full recital']
+];
+const WORLDS = [
+  [
+    ['租来的丰裕','Rented abundance'],
+    ['街角每一家翻译社都能用上好模型。但客户术语表锁在平台里。一次停服，半条街得从头教起。','Every neighborhood shop can afford the model. Customer glossaries are locked inside it. One shutdown, and half the street starts over.'],
+    ['低价能维持多久，谁有权决定？','Who decides how long the low price lasts?']
+  ],
+  [
+    ['能带走的丰裕','Portable abundance'],
+    ['小店们共用一套可导出的词库。一家平台涨价，换一家还能继续做老客户的稿。','Shops share a glossary they can export. When one provider raises prices, they can move and keep serving regular customers.'],
+    ['省下的迁移费，会变成谁的时间？','Who gets the time saved by an easy move?']
+  ],
+  [
+    ['两道门槛','Double lockout'],
+    ['模型按年起租，只有大公司付得起。连这些公司想离开时，也得逐份重建客户档案。','Only large firms can afford the annual minimum. Even they must rebuild client records one by one to leave.'],
+    ['谁连尝试另一种排班的机会都没有？','Who never gets to try another kind of shift?']
+  ],
+  [
+    ['昂贵的选择','Costly choice'],
+    ['词库、历史稿件和模型都可以带走，但运行费超过了小店的月预算。选择很多，用得起的人很少。','The glossary, files and model can all move. Running them still costs more than a small shop’s monthly budget.'],
+    ['有权下载，和有能力使用，差多远？','How far is the right to download from the means to use?']
+  ]
+];
+const SIGNALS = [
+  {
+    key: 'L', name: ['开放权重滞后','Open-weight lag'], unit: [' 天',' days'],
+    note: ['2026-12-03，按同一评测，开放权重模型的最高分，闭源模型在 93 天前就已达到。初版假设此后没有更强的开放权重入榜，顺延至 12 月 17 日为 107 天，非当天实测。','On 3 Dec 2026, the best open-weight model matched a score first reached by a closed model 93 days earlier. The original 107 days extrapolates to 17 Dec assuming no better open entry. It is not a new measurement.'],
+    refs: [['Raschka · 2026-12-03', 'https://sebastianraschka.com/blog/2026/how-far-behind-are-open-weight-models.html']]
+  },
+  {
+    key: 'P', name: ['推理单价降幅','Price decline'], unit: [' 倍/年','×/year'],
+    note: ['初版沿用 a16z 对 2021–2024 年若干 MMLU 门槛下推理价格的粗略拟合。不是翻译一单的成本，也不是明年的承诺。','An approximate fit from a16z for inference at selected MMLU thresholds in 2021–24. Not the cost of translating one order or a forecast for next year.'],
+    refs: [['a16z · 2024-11-12','https://a16z.com/llmflation-llm-inference-cost/']]
+  },
+  {
+    key: 'C', name: ['加速器支出份额','Accelerator spending'], unit: ['%','%'],
+    note: ['初版取 80%–90% 区间的中点，代表最大供应商的支出份额估计。自研芯片等覆盖不全，不能解读为全球算力所有权。','The first edition used the midpoint of an estimated 80–90% range for one vendor’s share of accelerator spending. Coverage of custom chips is incomplete. This is not ownership of global compute.'],
+    refs: [['The Teardown','https://www.theteardown.co/nvidia']]
+  },
+  {
+    key: 'S', name: ['最高订阅月费','Top monthly tier'], unit: ['',''],
+    note: ['初版记录美国 Plus 每月 20 美元、Pro 最高一档每月 500 美元。最高档不是使用前沿能力的最低门票。','The original US snapshot listed Plus at $20/month and the top Pro tier at $500/month. A top tier isn’t the entry price for frontier capabilities.'],
+    refs: [['OpenAI · Plus','https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus'],['OpenAI · Pro','https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers']]
+  },
+  {
+    key: 'F', name: ['免费底线','Free access'], unit: ['',''],
+    note: ['免费聊天和付费 API 是两种服务。初版为免费可用性给出 +55，纯属编辑常数，未做独立能力测量。','Free chat and a metered API are different services. The original +55 is a fixed editorial judgment, not an independent measurement of capability.'],
+    refs: [['DeepSeek · App','https://www.deepseek.com/en/download/'],['DeepSeek · API','https://api-docs.deepseek.com/quick_start/pricing/']]
   }
-  renderCards(); renderBars(); renderTimeline(); refresh();
+];
+
+const $ = id => document.getElementById(id);
+const icon = name => '<svg aria-hidden="true" class="ico"><use href="#i-' + name + '"/></svg>';
+const say = (zh, en) => state.lang === 'zh' ? zh : en;
+const t = pair => say(pair[0], pair[1]);
+const text = (id, value) => { $(id).textContent = value; };
+const press = (element, on) => element.setAttribute('aria-pressed', String(on));
+const group = (node, list, onSelect) => list.map((_, index) => {
+  const b = document.createElement('button');
+  b.addEventListener('click', () => onSelect(index));
+  node.append(b);
+  return b;
+});
+const source = (name, url) => '<a target="_blank" rel="noreferrer" href="' + url + '">' + name + ' ↗</a>';
+const historyStack = [];
+const initial = { lang:'zh', day:'0000000', pin:'', role:0, quest:0, world:0 };
+let state = { ...initial };
+
+// Versioned replay code. No local path, free text, external navigation or network request.
+function encode(s) {
+  return ['shift1',s.lang,s.day,s.pin || '-',s.role,s.quest,s.world].join('.');
+}
+function decode(input) {
+  const code = input.trim().split('#').pop();
+  if (!/^shift1\.(zh|en)\.[0-3]{7}\.(-|[0-3]{7})\.[0-2]\.[0-5]\.[0-3]$/.test(code)) return null;
+  const [,lang,day,pin,role,quest,world] = code.split('.');
+  return {lang,day,pin:pin === '-' ? '' : pin,role:+role,quest:+quest,world:+world};
+}
+function focusSection(node) {
+  node.focus({preventScroll:true});
+  node.scrollIntoView({block:'start'});
+}
+function record(day, pin = state.pin) {
+  if (state.day === day && state.pin === pin) return;
+  historyStack.push({day:state.day, pin:state.pin});
+  if (historyStack.length > 100) historyStack.shift();
+  Object.assign(state, {day, pin});
+  renderDay(true);
+}
+const templates = group($('rules'), RULES, n => record(String(n).repeat(7)));
+const roles = group($('roles'), ROLES, n => {
+  state.role = n;
+  renderJournal(summarize(state.day));
+  text('status', $('quote').textContent);
+});
+const deals = group($('deals'), DEALS, n => setQuest(n + 3));
+const slots = [];
+for (let i = -1; i < 7; i++) {
+  const slot = document.createElement(i < 0 ? 'div' : 'button');
+  slot.className = 'slot';
+  slots.push(slot);
+  $('tape').append(slot);
+  if (i < 0) continue;
+  function cycle(delta) {
+    const value = (+state.day[i] + delta + 4) % 4;
+    record(state.day.slice(0,i) + value + state.day.slice(i+1));
+    text('status', slot.getAttribute('aria-label') + ' · ' + $('receipt').textContent);
+  }
+  slot.addEventListener('click', () => cycle(1));
+  slot.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      slots[1 + (i + (e.key === 'ArrowRight' ? 1 : 6)) % 7].focus();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      cycle(e.key === 'ArrowUp' ? -1 : 1);
+    }
+  });
+}
+function receipt(s) {
+  const labels = say(['工作 / 时','计薪 / 时','原价稿','平价稿'], ['Hrs worked','Hrs paid','Full price','Discounted']);
+  return [s.work, s.paid, s.regular, s.cheap].map((n,i) =>
+    '<span>' + labels[i] + ' <b>' + n + '</b></span>').join(' ');
+}
+function diff(s,b) {
+  if (state.day === state.pin) return say('已留下这一天。再改一格，看看谁的日子变了。','Day saved. Change a slot to see whose day changes.');
+  if (s.rest === b.rest && s.cut === b.cut && s.cheap === b.cheap) {
+    return say('各项总数都一样。最长连续带薪休息：现在 ' + s.longest + ' 小时，对照 ' + b.longest + ' 小时。你的时间还能拼成一段吗？',
+      'Identical totals. Longest paid break: ' + s.longest + 'h now, ' + b.longest + 'h before. Does the time still fit together?');
+  }
+  if (s.work === 1 && b.work === 1 && s.paid !== b.paid) {
+    return say('两天都在十点下班。工资单上，却差了 ' + Math.abs(s.paid-b.paid) + ' 个小时。',
+      'Both shifts end at ten. The payslips differ by ' + Math.abs(s.paid-b.paid) + 'h.');
+  }
+  if (s.work === b.work && s.paid === b.paid) {
+    return say('工时和工资都没变，平价名额却相差 ' + Math.abs(s.cheap-b.cheap) + ' 个。',
+      'Same hours, same pay. The difference is ' + Math.abs(s.cheap-b.cheap) + ' discounted jobs.');
+  }
+  const sign = n => (n > 0 ? '+' : '') + n;
+  return say('相比留下的那天：工作 ' + sign(s.work-b.work) + ' 小时，计薪 ' + sign(s.paid-b.paid) + ' 小时，平价名额 ' + sign(s.cheap-b.cheap) + '。',
+    'Compared with the saved day: work ' + sign(s.work-b.work) + 'h, paid time ' + sign(s.paid-b.paid) + 'h, discounted jobs ' + sign(s.cheap-b.cheap) + '.');
+}
+function mixedJournal(s) {
+  const end = 11 + Math.max(state.day.lastIndexOf('1'), state.day.lastIndexOf('2'));
+  const worker = s.cut ?
+    say('我在 ' + end + ':00 交完最后一份稿。今天有 ' + s.cut + ' 小时没排班，也就没了这几小时的工资。',
+      'I filed my last job at ' + end + ':00. They took ' + s.cut + 'h off my schedule and off my payslip.') :
+    s.rest ? say('今天能领全天薪水。' + s.rest + ' 小时归我，最长能连着用 ' + s.longest + ' 小时。',
+      'Full pay today. I have ' + s.rest + 'h of my own, at most ' + s.longest + 'h at a stretch.') :
+    say('八份稿子里，有 ' + s.cheap + ' 份少收了钱。我还是五点收工。',
+      s.cheap + ' of eight jobs were discounted. I still finished at five.');
+  const customer = s.cheap ? say('我排到第 ' + (s.cheap + 1) + ' 号。今天只有 ' + s.cheap + ' 个平价名额，我还要等一天吗？',
+    'I’m number ' + (s.cheap+1) + ' in the discount queue. With ' + s.cheap + ' places today, do I have to wait another day?') :
+    say('店里说今天能交 ' + s.work + ' 份。可是每一份都按原价，我还是没把那封家书拿出来。',
+      'The shop can finish ' + s.work + ' today. At full price, I’m still keeping my letter in my pocket.');
+  const owner = say('今天交了 ' + s.work + ' 份，发了 ' + s.paid + ' 小时工资。多出来的时间，明天还能照这样分吗？',
+    'I delivered ' + s.work + ' jobs and paid for ' + s.paid + 'h. Will the same arrangement hold up tomorrow?');
+  return [worker,customer,owner][state.role];
+}
+function renderJournal(s) {
+  const same = new Set(state.day).size === 1;
+  const key = +state.day[0];
+  roles.forEach((b, i) => { b.textContent = t(ROLES[i]); press(b, i === state.role); });
+  text('scene', same ? t(RULES[key][0]) : say('自定排班','Custom shift'));
+  const quote = same ? t(JOURNAL[state.role][key]) : mixedJournal(s);
+  text('quote', '“' + quote + '”');
+  text('question', same ? t(QUESTIONS[key]) :
+    s.rest > s.longest ? say('被切碎的空闲，还能用来做什么？','What can you do with time that comes in fragments?') :
+    say('这份排班里，谁可以说不？','Who gets to say no to this schedule?'));
+  const alternatives = [
+    say('对照：十点下班，只领一小时工资','Compare: leave at ten on one hour’s pay'),
+    say('对照：同样忙，顾客少付钱','Compare: same work, lower prices'),
+    say('对照：每一单都收原价','Compare: all full price'),
+    say('对照：十点下班，领全天薪','Compare: leave at ten on full pay')
+  ];
+  $('other').querySelector('span').textContent = same ? alternatives[key] :
+    say('对照：带薪与无薪、原价与平价互换','Compare: flip paid/unpaid and full/discount');
+}
+function renderDay(announce = false) {
+  const s = summarize(state.day);
+  templates.forEach((b, n) => {
+    b.dataset.rule = n;
+    b.innerHTML = icon('rule' + n) + '<span><b>' + t(RULES[n][0]) + '</b><small>' + t(RULES[n][1]) + '</small></span>';
+    press(b, state.day === String(n).repeat(7));
+  });
+  slots.forEach((slot, i) => {
+    const rule = state.day[i-1];
+    const hour = String(9 + i).padStart(2,'0');
+    const label = i ? t(RULES[rule][2]) : say('首单已交','First job');
+    const changed = i && slot.dataset.rule !== rule;
+    if (i) slot.dataset.rule = rule;
+    slot.classList.toggle('flash', !!changed && announce);
+    slot.classList.toggle('required', state.quest > 0 && state.quest !== 5 && (i === 5 || i === 6));
+    slot.innerHTML = '<time>' + hour + '<span class="zeroes">:00</span></time>' +
+      icon(i ? 'rule' + rule : 'done') + '<span class="short">' + label + '</span>';
+    const description = i ? t(RULES[rule][0]) : say('首单已交，计薪','First job delivered, paid');
+    slot.setAttribute('aria-label', hour + ':00–' + (10+i) + ':00 ' + description +
+      (i ? say('，点按切换', ', press to cycle') : ''));
+  });
+  $('undo').disabled = !historyStack.length;
+  $('receipt').innerHTML = receipt(s);
+  $('pinned').hidden = !state.pin;
+  $('pinDay').querySelector('span').textContent = !state.pin ? say('留下这天作对照','Keep for comparison') :
+    state.day === state.pin ? say('已留下这一天','Day saved') : say('用这天替换对照','Replace saved day');
+  if (state.pin) {
+    const before = summarize(state.pin);
+    $('baseline').innerHTML = receipt(before);
+    $('mini').innerHTML = '<i></i>' + [...state.pin].map(r => '<i data-rule="' + r + '"></i>').join('');
+    $('mini').setAttribute('role','img');
+    $('mini').setAttribute('aria-label', say('十点起：','From ten: ') + [...state.pin].map(r=>t(RULES[r][0])).join(', '));
+    text('difference', diff(s, before));
+  }
+  renderJournal(s);
+  renderQuest();
+  if (announce) text('status', $('receipt').textContent + ' ' + (state.pin ? $('difference').textContent : $('quote').textContent));
 }
 
-document.getElementById("btn-zh").addEventListener("click", function(){ applyLang("zh"); });
-document.getElementById("btn-en").addEventListener("click", function(){ applyLang("en"); });
-["inLag","inPrice","inConc","inSub"].forEach(function(id){
-  document.getElementById(id).addEventListener("input", refresh);
+function setQuest(value) {
+  state.quest = value;
+  renderDay();
+  text('status', $('response').textContent);
+}
+function renderQuest() {
+  const q = state.quest;
+  $('quest').setAttribute('aria-expanded', String(q > 0));
+  $('case').hidden = !q;
+  $('questMeter').hidden = !q;
+  if (!q) {
+    $('quest').querySelector('b').textContent = say('周三的演出','The Wednesday recital');
+    return;
+  }
+  const tests = targets(state.day, q - 1);
+  const reached = tests.every(a => a.value >= a.goal);
+  const labels = say(['计薪','原价稿','平价稿','14–16 点演出'],['Paid hrs','Full price','Discounted','14–16 recital']);
+  $('checks').innerHTML = tests.map(({value,goal}, i) => {
+    if (!goal) return '<div class="waived">' + say('— 放弃听完整场','— Recital waived') + '</div>';
+    const met = value >= goal;
+    return '<div class="' + (met ? 'met' : '') + '">' + (met ? '✓ ' : '○ ') + labels[i] +
+      (i < 3 ? ' ' + value + '/' + goal : '') + '</div>';
+  }).join('');
+  $('questMeter').innerHTML = '<span>' + Array.from($('checks').children, b=>b.textContent).join(' · ') + '</span><strong>' +
+    (reached ? say('看看结果 ↓','See outcome ↓') : say('回到挑战 ↓','Challenge ↓')) + '</strong>';
+  $('rush').hidden = !reached || q !== 1;
+  $('negotiation').hidden = q < 2;
+  deals.forEach((b,i) => { b.textContent = t(DEALS[i]); press(b, q === 3+i); });
+  let result = say('换一换时间格。演出需要 14 和 15 两格都带薪留白。','Try changing the slots. Both 14 and 15 must be paid time off for the recital.');
+  if (q === 1 && reached) result = say('你赶上了开场，每个人也都拿到了约好的译稿。要是早上多了一通电话呢？','You made the opening note. Everyone got their translations. What if a call came in that morning?');
+  if (q === 2) result = say('多了一份急单，原来的约定就无法兼顾。你会改哪条？','One rush order breaks the arrangement. Which promise would you change?');
+  if (q > 2) {
+    result = reached ? [
+      say('演出照旧，平价名额保住了。新生愿不愿意等，是谁替他决定的？','The recital and discounts survived. Who decided the student could wait?'),
+      say('新生赶上了截止日。被挤出平价名单的那个人，今天没出现在工资单上。','The student made the deadline. The person who lost the discount won’t appear on a payslip.'),
+      say('稿件都按约交了。译者没能听完整场。有人欠这家人时间吗？','Every job was delivered. The translator missed part of the recital. Does anyone owe this family time?')
+    ][q-3] : say('约定变了。重新安排，让上面每条新条件都满足。','The terms changed. Rearrange the hours until the revised promises fit.');
+  }
+  text('response', result);
+  $('quest').querySelector('b').textContent = q >= 2 ? say('开门前的急单','A last-minute job') : t(['周三的演出','The Wednesday recital']);
+}
+
+function renderEvidence() {
+  $('evidence').innerHTML = EVIDENCE.map(item => {
+    const d = item[state.lang];
+    return '<article><time class="date" datetime="' + item.date + '">' + item.date + '</time><h3>' + d.question +
+      '</h3><p>' + d.finding + '</p><p class="limit">' + d.limit + '</p>' + source(item.source, item.url) + '</article>';
+  }).join('');
+}
+const worldButtons = [...document.querySelectorAll('[data-world]')];
+function renderWorld() {
+  worldButtons.forEach((b,i) => {
+    const outline = i % 2 ? 'M15 5H4v22h11m12 0h11V5H27' : 'M4 5h34v22H4z';
+    const dots = i < 2 ? '<circle cx="12" cy="16" r="2.6"/><circle cx="30" cy="16" r="2.6"/>' : '';
+    b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 42 32" fill="currentColor"><path stroke="currentColor" stroke-width="1.4" fill="none" d="' +
+      outline + '"/><circle cx="21" cy="16" r="2.6"/>' + dots + '</svg>' + t(WORLDS[i][0]);
+    b.setAttribute('aria-label', [i<2 ? say('用得起','Affordable') : say('用不起','Expensive'),
+      i%2 ? say('容易迁移','Easy to switch') : say('难换平台','Hard to switch'), t(WORLDS[i][0])].join(', '));
+    press(b,state.world === i);
+  });
+  const d = WORLDS[state.world].map(t);
+  $('world').innerHTML = '<h3>' + d[0] + '</h3><p>' + d[1] + '</p><p>' + d[2] + '</p>';
+}
+function format(i,n) {
+  return (i === 3 ? '$' : '') + n + t(SIGNALS[i].unit);
+}
+function signed(n) { return (Math.round(n) > 0 ? '+' : '') + Math.round(n); }
+const sliders = LIMITS.map(([min,max,step],i) => {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  const value = document.createElement('output');
+  const name = document.createElement('span');
+  label.htmlFor = input.id = 'factor' + i;
+  name.id = 'factorName' + i;
+  input.setAttribute('aria-labelledby',name.id);
+  value.setAttribute('for', input.id);
+  Object.assign(input,{type:'range',min,max,step,value:DEFAULTS[i]});
+  label.append(name,value);
+  $('sliders').append(label,input);
+  input.addEventListener('input', moveDial);
+  return {input,value,name};
 });
-document.getElementById("btnReset").addEventListener("click", function(){
-  document.getElementById("inLag").value = DEFAULTS.lag;
-  document.getElementById("inPrice").value = DEFAULTS.price;
-  document.getElementById("inConc").value = DEFAULTS.conc;
-  document.getElementById("inSub").value = DEFAULTS.sub;
-  refresh();
-  document.getElementById("gaugeCard").scrollIntoView({behavior:"smooth", block:"center"});
+function moveDial() {
+  sliders.forEach(({input,value,name},i) => {
+    name.textContent = SIGNALS[i].key + ' · ' + t(SIGNALS[i].name);
+    value.textContent = format(i, input.value);
+    input.setAttribute('aria-valuetext', value.textContent);
+  });
+  const score = archiveScore(sliders.map(s=>+s.input.value));
+  text('hypothetical', signed(score));
+  $('needle').style.left = ((score+100)/2) + '%';
+}
+function renderArchive() {
+  $('signals').innerHTML = SIGNALS.map(({key,name,note,refs},i) => {
+    const input = i < 4 ? format(i,DEFAULTS[i]) : '+55';
+    return '<article><h3>' + key + ' · ' + t(name) + '<br>' + input + '</h3><p>' +
+      t(note) + '</p><div class="ref">' + refs.map(([n,url])=>source(n,url)).join('') + '</div></article>';
+  }).join('');
+  text('fixed',signed(archiveScore(DEFAULTS)));
+  moveDial();
+}
+
+function illustrate() {
+  // Deterministic skyline. No remote images, fonts, random changes or frame loop.
+  let seed = 718;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const n = (max) => Math.floor(random() * max);
+  let city = '', stars = '';
+  for (let i = 0; i < 102; i++) {
+    const x = 122 + n(765), y = n(302);
+    if ((x-543)**2 + (y-224)**2 > 155**2)
+      stars += '<circle cx="' + x + '" cy="' + y + '" r="' + (4 + n(9))/10 + '" opacity="' + (3+n(6))/10 + '"/>';
+  }
+  ['#4f4454','#30354b','#18283b'].forEach((color,layer) => {
+    for (let x = 72; x < 920;) {
+      const w = 8 + n(19) + layer*4;
+      const y = 280 + layer*20 + n(49) - Math.round(Math.abs(530-x)/8);
+      const box = ' x="' + x + '" y="' + y + '" width="' + w + '" height="' + (368-y) + '"';
+      city += '<rect' + box + ' fill="' + color + '"/>';
+      if (n(3)) city += '<rect' + box + ' fill="url(#warmWindows)" opacity="' + (2+n(6))/10 + '"/>';
+      if (n(4) === 2) city += '<path stroke="' + color + '" d="M' + (x+5) + ' ' + y + 'v-' + (5+n(22)) + '"/>';
+      x += w + n(6);
+    }
+  });
+  $('city').innerHTML = city;
+  $('stars').innerHTML = stars;
+}
+
+const multilingual = [...document.querySelectorAll('[data-en]')].map(node => [node, node.textContent, node.dataset.en]);
+const ariaLabels = [...document.querySelectorAll('[data-label]')].map(node => [node, node.getAttribute('aria-label'), node.dataset.label]);
+function renderPage() {
+  document.documentElement.lang = say('zh-CN','en');
+  document.title = say('消失的七个小时 · 世界往哪走','The Missing Seven Hours · Which Way Is AI Going?');
+  multilingual.forEach(([node,zh,en]) => { node.textContent = say(zh,en); });
+  ariaLabels.forEach(([node,zh,en]) => node.setAttribute('aria-label',say(zh,en)));
+  press($('zh'), state.lang === 'zh');
+  press($('en'), state.lang === 'en');
+  renderDay();
+  renderEvidence();
+  renderWorld();
+  renderArchive();
+}
+
+for (const lang of ['zh','en']) $(lang).addEventListener('click', () => {
+  state.lang = lang;
+  renderPage();
+});
+$('pinDay').addEventListener('click', () => record(state.day,state.day));
+$('swapDay').addEventListener('click', () => record(state.pin,state.day));
+$('removePin').addEventListener('click', () => { record(state.day,''); $('pinDay').focus({preventScroll:true}); });
+$('other').addEventListener('click', () => {
+  record([...state.day].map(r=>'3210'[r]).join(''),state.day);
+  focusSection($('tape'));
+});
+$('undo').addEventListener('click', () => {
+  if (historyStack.length) Object.assign(state,historyStack.pop());
+  renderDay(true);
+});
+$('quest').addEventListener('click', () => {
+  setQuest(state.quest ? 0 : 1);
+  if (state.quest) focusSection($('quest'));
+});
+$('rush').addEventListener('click', () => {
+  setQuest(2);
+  focusSection($('negotiation'));
+});
+$('resetQuest').addEventListener('click', () => {
+  setQuest(1);
+  record('0000000');
+  focusSection($('tape'));
+});
+$('backTape').addEventListener('click', () => focusSection($('questMeter')));
+$('questMeter').addEventListener('click', () => focusSection($('quest')));
+worldButtons.forEach((b,i) => b.addEventListener('click', () => { state.world = i; renderWorld(); }));
+function loadInputs(values) {
+  sliders.forEach(({input},i) => { input.value = values[i]; });
+  moveDial();
+}
+$('reset').addEventListener('click', () => loadInputs(DEFAULTS));
+$('slow').addEventListener('click', () => loadInputs([100,1,40,500]));
+$('fast').addEventListener('click', () => loadInputs([100,10,90,500]));
+$('share').addEventListener('click', () => {
+  const online = location.protocol === 'https:' || location.protocol === 'http:';
+  $('code').value = (online ? location.origin + location.pathname + '#' : '') + encode(state);
+  $('incoming').value = '';
+  text('shareHelp', online ?
+    say('链接包含排班、对照、视角、挑战和世界选择，不含旧版模拟器。','This link saves the shift, comparison, voice, challenge and world. It excludes the old dial.') :
+    say('离线排班码不会泄露文件路径。请让对方在同一版页面的「分享或复现」里粘贴它。','This offline code contains no file path. Paste it into Share / replay in the same edition.'));
+  text('copyStatus','');
+  $('dialog').showModal();
+});
+$('close').addEventListener('click', () => $('dialog').close());
+$('code').addEventListener('click', () => $('code').select());
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('code').value);
+    text('copyStatus',say('已复制。','Copied.'));
+  } catch {
+    $('code').focus();
+    $('code').select();
+    text('copyStatus',say('浏览器禁止自动复制，请长按或按复制键。','Automatic copy is unavailable. Long press or use your copy shortcut.'));
+  }
+});
+function replay(next) {
+  state = next;
+  historyStack.length = 0;
+  renderPage();
+  focusSection($('workshop'));
+}
+$('loadForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const next = decode($('incoming').value);
+  if (!next) return text('copyStatus',say('无法识别，原排班未变。请粘贴完整排班码。','Unrecognized code. Your shift is unchanged. Paste the full replay code.'));
+  $('dialog').close();
+  replay(next);
+});
+window.addEventListener('hashchange', () => {
+  const next = decode(location.hash);
+  if (next) replay(next);
 });
 
-applyLang("zh");
+illustrate();
+const shared = decode(location.hash);
+if (shared) replay(shared);
+else renderPage();
+
 </script>
 </body>
 </html>
