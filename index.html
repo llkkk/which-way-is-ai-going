@@ -1080,9 +1080,10 @@ function renderQuest() {
   const reached = tests.every(a => a.value >= a.goal);
   const labels = say(['计薪','原价稿','平价稿','14–16 点演出'],['Paid hrs','Full price','Discounted','14–16 recital']);
   $('checks').innerHTML = tests.map(({value,goal}, i) => {
+    if (!goal) return '<div class="waived">' + say('— 放弃听完整场','— Recital waived') + '</div>';
     const met = value >= goal;
     return '<div class="' + (met ? 'met' : '') + '">' + (met ? '✓ ' : '○ ') + labels[i] +
-      (i < 3 ? ' ' + value + '/' + goal : !goal ? say(' · 已让步',' · waived') : '') + '</div>';
+      (i < 3 ? ' ' + value + '/' + goal : '') + '</div>';
   }).join('');
   $('questMeter').innerHTML = '<span>' + Array.from($('checks').children, b=>b.textContent).join(' · ') + '</span><strong>' +
     (reached ? say('看看结果 ↓','See outcome ↓') : say('回到挑战 ↓','Challenge ↓')) + '</strong>';
